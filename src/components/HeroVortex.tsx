@@ -104,6 +104,7 @@ function VortexCardItem({
             title={item.title}
             accentColor={item.accentColor}
             badge={item.badge}
+            imageUrl={item.imageUrl}
             compact
             className="shadow-[0_20px_45px_-12px_rgba(0,0,0,0.16)]"
           />
@@ -265,6 +266,7 @@ export function HeroVortex() {
                     title={item.title}
                     accentColor={item.accentColor}
                     badge={item.badge}
+                    imageUrl={item.imageUrl}
                     compact
                   />
                 </div>

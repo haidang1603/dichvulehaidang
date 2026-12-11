@@ -6,22 +6,49 @@ interface ServiceMockupCardProps {
   title: string;
   accentColor: string;
   badge?: string;
+  imageUrl?: string;
   compact?: boolean;
   className?: string;
 }
 
 /**
  * Renders crisp, code-driven UI previews for Website, Video, Photo, and Slide
- * so every card looks sharp at any density without external image failures.
+ * (and real uploaded artwork when imageUrl is provided).
  */
 export function ServiceMockupCard({
   category,
   title,
   accentColor,
   badge,
+  imageUrl,
   compact = false,
   className = '',
 }: ServiceMockupCardProps) {
+  if (imageUrl) {
+    return (
+      <div
+        className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl border border-black/10 bg-[#111111] text-white shadow-sm ${className}`}
+      >
+        <img
+          src={imageUrl}
+          alt={title}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="relative z-10 flex items-center justify-between p-2.5">
+          <span className="inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[9px] font-medium text-white backdrop-blur-xs">
+            <ImageIcon className="h-2.5 w-2.5" style={{ color: accentColor }} />
+            {badge || 'Edit Ảnh'}
+          </span>
+        </div>
+        <div className="relative z-10 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 pt-6">
+          <p className={`line-clamp-2 font-display font-bold leading-snug text-white ${compact ? 'text-[11px]' : 'text-xs'}`}>
+            {title}
+          </p>
+        </div>
+      </div>
+    );
+  }
   if (category === 'website') {
     return (
       <div

@@ -160,6 +160,7 @@ export function VisualFXPlayground() {
                     title={item.title}
                     accentColor={item.accentColor}
                     badge={item.badge}
+                    imageUrl={item.imageUrl}
                     compact
                   />
                 </div>

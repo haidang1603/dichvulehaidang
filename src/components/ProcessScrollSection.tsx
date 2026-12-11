@@ -238,6 +238,7 @@ export function ProcessScrollSection() {
                           title={item.title}
                           accentColor={item.accentColor}
                           badge={item.badge}
+                          imageUrl={item.imageUrl}
                           compact
                           className="shadow-[0_18px_36px_-10px_rgba(0,0,0,0.14)]"
                         />

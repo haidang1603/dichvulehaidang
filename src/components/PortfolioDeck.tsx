@@ -84,6 +84,7 @@ function ScrollMorphCard({ item, index, scrollYProgress, onSelect }: MorphCardPr
         title={item.title}
         accentColor={item.accentColor}
         badge={item.badge}
+        imageUrl={item.imageUrl}
         compact
       />
     </motion.button>
@@ -231,6 +232,7 @@ export function PortfolioDeck({ onSelectOrder }: PortfolioDeckProps) {
                   title={item.title}
                   accentColor={item.accentColor}
                   badge={item.badge}
+                  imageUrl={item.imageUrl}
                   compact
                 />
               </div>

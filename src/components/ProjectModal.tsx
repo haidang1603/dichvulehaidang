@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Check, Clock, X } from 'lucide-react';
+import { ArrowRight, Check, Clock, ExternalLink, X } from 'lucide-react';
 import type { PortfolioItem, SelectedOrder } from '../data/siteConfig.ts';
 import { ServiceMockupCard } from './ServiceMockupCard.tsx';
 
@@ -67,6 +67,7 @@ export function ProjectModal({ item, onClose, onSelectOrder }: ProjectModalProps
                 title={item.title}
                 accentColor={item.accentColor}
                 badge={item.badge}
+                imageUrl={item.imageUrl}
               />
             </div>
 
@@ -118,22 +119,35 @@ export function ProjectModal({ item, onClose, onSelectOrder }: ProjectModalProps
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSelectOrder({
-                      service: item.category,
-                      packageName: `Mẫu tương tự: ${item.title}`,
-                      estimatedPrice: item.priceRef,
-                      note: `Mình muốn làm dự án phong cách tương tự "${item.title}" (${item.categoryLabel}).`,
-                    });
-                    onClose();
-                  }}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#27272A]"
-                >
-                  <span>Đặt dự án tương tự</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {item.liveUrl && (
+                    <a
+                      href={item.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E5E7] bg-[#F5F5F7] px-4 py-2.5 text-xs font-semibold text-[#111111] transition hover:border-[#111111] hover:bg-white"
+                    >
+                      <span>Xem web thực tế</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectOrder({
+                        service: item.category,
+                        packageName: `Mẫu tương tự: ${item.title}`,
+                        estimatedPrice: item.priceRef,
+                        note: `Mình muốn làm dự án phong cách tương tự "${item.title}" (${item.categoryLabel}).`,
+                      });
+                      onClose();
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#27272A]"
+                  >
+                    <span>Đặt dự án tương tự</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             </div>
           </motion.div>
