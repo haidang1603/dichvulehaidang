@@ -6,19 +6,13 @@ import {
   useTransform,
   type MotionValue,
 } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
 import {
   PORTFOLIO_ITEMS,
   type CoreServiceType,
   type PortfolioItem,
-  type SelectedOrder,
 } from '../data/siteConfig.ts';
 import { ProjectModal } from './ProjectModal.tsx';
 import { ServiceMockupCard } from './ServiceMockupCard.tsx';
-
-interface PortfolioDeckProps {
-  onSelectOrder: (order: SelectedOrder) => void;
-}
 
 const FILTER_OPTIONS: { id: 'all' | CoreServiceType; label: string }[] = [
   { id: 'all', label: 'Tất cả' },
@@ -76,22 +70,22 @@ function ScrollMorphCard({ item, index, scrollYProgress, onSelect }: MorphCardPr
       }}
       whileHover={{ scale: 1.06, y: -12 }}
       transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-      aria-label={`Xem chi tiết ${item.title}`}
-      className="absolute h-48 w-56 cursor-pointer rounded-2xl border border-black/10 bg-white p-1.5 text-left shadow-[0_24px_55px_-14px_rgba(0,0,0,0.16)] focus-visible:ring-2 focus-visible:ring-[#111111]"
+      aria-label={`Xem giao diện ${item.categoryLabel}`}
+      className="absolute h-48 w-64 cursor-pointer rounded-2xl border border-black/10 bg-white p-1.5 text-left shadow-[0_24px_55px_-14px_rgba(0,0,0,0.16)] focus-visible:ring-2 focus-visible:ring-[#111111]"
     >
       <ServiceMockupCard
         category={item.category}
         title={item.title}
         accentColor={item.accentColor}
-        badge={item.badge}
         imageUrl={item.imageUrl}
         compact
+        bare
       />
     </motion.button>
   );
 }
 
-export function PortfolioDeck({ onSelectOrder }: PortfolioDeckProps) {
+export function PortfolioDeck() {
   const [filter, setFilter] = useState<'all' | CoreServiceType>('all');
   const [activeItem, setActiveItem] = useState<PortfolioItem | null>(null);
   const morphTrackRef = useRef<HTMLDivElement>(null);
@@ -160,13 +154,13 @@ export function PortfolioDeck({ onSelectOrder }: PortfolioDeckProps) {
               <span className="font-medium text-[#71717A]">Không (na ná nhau)</span>
             </p>
             <p className="mt-2 text-xs text-[#71717A]">
-              Bấm vào bất kỳ thẻ dự án nào để xem chi tiết hạng mục &amp; giá tham khảo
+              Bấm vào giao diện để phóng lớn
             </p>
           </motion.div>
         </div>
       </div>
 
-      {/* Interactive Category Filter & Project Grid (All viewports) */}
+      {/* Interactive Category Filter & Visual-Only Grid */}
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
@@ -174,7 +168,7 @@ export function PortfolioDeck({ onSelectOrder }: PortfolioDeckProps) {
               Sản phẩm thực tế
             </span>
             <h2 className="font-display display-tight mt-3 text-4xl font-bold text-[#111111] sm:text-5xl">
-              Dự án theo yêu cầu.
+              Giao diện đã thực hiện.
               <br />
               <span className="font-medium text-[#71717A]">Đủ 4 mảng dịch vụ</span>
             </h2>
@@ -183,7 +177,7 @@ export function PortfolioDeck({ onSelectOrder }: PortfolioDeckProps) {
           <div
             className="flex flex-wrap gap-2"
             role="tablist"
-            aria-label="Lọc dự án theo dịch vụ"
+            aria-label="Lọc giao diện theo dịch vụ"
           >
             {FILTER_OPTIONS.map((opt) => {
               const isActive = filter === opt.id;
@@ -207,8 +201,8 @@ export function PortfolioDeck({ onSelectOrder }: PortfolioDeckProps) {
           </div>
         </div>
 
-        {/* Interactive Perspective Fanned Grid */}
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Pure Visual Cards Grid — Zero Names or Product Info */}
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map((item, idx) => (
             <motion.button
               key={item.id}
@@ -220,51 +214,21 @@ export function PortfolioDeck({ onSelectOrder }: PortfolioDeckProps) {
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{
                 y: -8,
-                rotateZ: idx % 2 === 0 ? -1.2 : 1.2,
+                rotateZ: idx % 2 === 0 ? -1 : 1,
                 transition: { type: 'spring', stiffness: 280, damping: 20 },
               }}
               onClick={() => setActiveItem(item)}
-              className="group flex flex-col rounded-2xl border border-[#E5E5E7] bg-white p-4 text-left transition-shadow hover:border-[#111111]/30 hover:shadow-[0_24px_50px_-15px_rgba(0,0,0,0.12)]"
+              aria-label={`Phóng to giao diện ${item.categoryLabel}`}
+              className="group aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#E5E5E7] bg-white p-1.5 text-left transition-shadow hover:border-[#111111]/30 hover:shadow-[0_24px_50px_-15px_rgba(0,0,0,0.14)]"
             >
-              <div className="h-44 w-full overflow-hidden rounded-xl">
-                <ServiceMockupCard
-                  category={item.category}
-                  title={item.title}
-                  accentColor={item.accentColor}
-                  badge={item.badge}
-                  imageUrl={item.imageUrl}
-                  compact
-                />
-              </div>
-
-              <div className="mt-4 flex flex-1 flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
-                      {item.categoryLabel}
-                    </span>
-                    <span className="tabular-nums text-[11px] font-medium text-[#71717A]">
-                      {item.turnaround}
-                    </span>
-                  </div>
-                  <h3 className="font-display mt-1.5 text-base font-bold text-[#111111] group-hover:underline">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#71717A]">
-                    {item.summary}
-                  </p>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between border-t border-[#E5E5E7] pt-3">
-                  <span className="tabular-nums text-xs font-bold text-[#111111]">
-                    {item.priceRef}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[#71717A] group-hover:text-[#111111]">
-                    Xem chi tiết
-                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </span>
-                </div>
-              </div>
+              <ServiceMockupCard
+                category={item.category}
+                title={item.title}
+                accentColor={item.accentColor}
+                imageUrl={item.imageUrl}
+                bare
+                compact
+              />
             </motion.button>
           ))}
         </div>
@@ -273,7 +237,6 @@ export function PortfolioDeck({ onSelectOrder }: PortfolioDeckProps) {
       <ProjectModal
         item={activeItem}
         onClose={() => setActiveItem(null)}
-        onSelectOrder={onSelectOrder}
       />
     </section>
   );

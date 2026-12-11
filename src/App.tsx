@@ -29,7 +29,7 @@ export function App() {
           <Navbar />
           <main>
             <HeroVortex />
-            <PortfolioDeck onSelectOrder={handleSelectOrder} />
+            <PortfolioDeck />
             <ProcessScrollSection />
             <LiveStudioCustomizer onSelectOrder={handleSelectOrder} />
             <VisualFXPlayground />

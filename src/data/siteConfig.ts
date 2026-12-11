@@ -107,6 +107,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     badge: 'hanzigo.io.vn',
     previewStats: 'hanzigo.io.vn · Web App AI',
     liveUrl: 'https://hanzigo.io.vn',
+    imageUrl: '/portfolio/web-hanzigo.png',
     summary:
       'Nền tảng học tiếng Trung trực tuyến cho người Việt với lộ trình bài học tương tác, luyện viết chữ Hán và trải nghiệm cá nhân hóa mượt mà.',
     deliverables: [
@@ -129,6 +130,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     badge: 'happybithdaylam.vercel.app',
     previewStats: 'Interactive Gift Web · Vercel',
     liveUrl: 'https://happybithdaylam.vercel.app/',
+    imageUrl: '/portfolio/web-happybirthday-lam.png',
     summary:
       'Website chúc mừng sinh nhật thiết kế riêng với hiệu ứng chuyển cảnh sinh động, lời chúc cá nhân hóa và trải nghiệm mở quà trên cả điện thoại lẫn máy tính.',
     deliverables: [

@@ -134,6 +134,7 @@ export function MultiFormatShowcase() {
                       title={current.title}
                       accentColor={current.accent}
                       badge={current.label}
+                      bare
                     />
                   </div>
                   <div className="h-56 shrink-0">
@@ -142,6 +143,7 @@ export function MultiFormatShowcase() {
                       title={current.secondTitle}
                       accentColor={current.accent}
                       badge={current.ratioLabel}
+                      bare
                     />
                   </div>
                   <div className="h-56 shrink-0">
@@ -150,6 +152,7 @@ export function MultiFormatShowcase() {
                       title={current.title}
                       accentColor={current.accent}
                       badge={current.label}
+                      bare
                     />
                   </div>
                   <div className="h-56 shrink-0">
@@ -158,6 +161,7 @@ export function MultiFormatShowcase() {
                       title={current.secondTitle}
                       accentColor={current.accent}
                       badge={current.ratioLabel}
+                      bare
                     />
                   </div>
                 </motion.div>
