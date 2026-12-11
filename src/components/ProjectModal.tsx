@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ExternalLink, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
 import type { PortfolioItem } from '../data/siteConfig.ts';
 import { ServiceMockupCard } from './ServiceMockupCard.tsx';
 
@@ -11,6 +11,17 @@ interface ProjectModalProps {
 
 export function ProjectModal({ item, onClose }: ProjectModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
+  const [slideIdx, setSlideIdx] = useState(0);
+
+  const images = item?.galleryImages?.length
+    ? item.galleryImages
+    : item?.imageUrl
+      ? [item.imageUrl]
+      : [];
+
+  useEffect(() => {
+    setSlideIdx(0);
+  }, [item]);
 
   useEffect(() => {
     if (!item) return;
@@ -18,14 +29,22 @@ export function ProjectModal({ item, onClose }: ProjectModalProps) {
     modalRef.current?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (e.key === 'ArrowRight' && images.length > 1) {
+        setSlideIdx((prev) => (prev + 1) % images.length);
+      } else if (e.key === 'ArrowLeft' && images.length > 1) {
+        setSlideIdx((prev) => (prev - 1 + images.length) % images.length);
+      }
     };
     window.addEventListener('keydown', handleKeyDown, true);
     return () => {
       window.removeEventListener('keydown', handleKeyDown, true);
       prevActive?.focus();
     };
-  }, [item, onClose]);
+  }, [item, images.length, onClose]);
+
+  const activeImage = images[slideIdx] ?? item?.imageUrl;
 
   return (
     <AnimatePresence>
@@ -60,14 +79,52 @@ export function ProjectModal({ item, onClose }: ProjectModalProps) {
               <X className="h-4 w-4" />
             </button>
 
-            <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl">
               <ServiceMockupCard
                 category={item.category}
                 title={item.title}
                 accentColor={item.accentColor}
-                imageUrl={item.imageUrl}
+                imageUrl={activeImage}
                 bare
               />
+
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Slide trước"
+                    onClick={() =>
+                      setSlideIdx((prev) => (prev - 1 + images.length) % images.length)
+                    }
+                    className="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-white/90 text-[#111111] shadow-md backdrop-blur-xs transition hover:bg-white"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label="Slide tiếp theo"
+                    onClick={() => setSlideIdx((prev) => (prev + 1) % images.length)}
+                    className="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-white/90 text-[#111111] shadow-md backdrop-blur-xs transition hover:bg-white"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+
+                  <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 backdrop-blur-xs">
+                    {images.map((img, idx) => (
+                      <button
+                        key={img}
+                        type="button"
+                        aria-label={`Chọn trang ${idx + 1}`}
+                        onClick={() => setSlideIdx(idx)}
+                        className={`h-1.5 rounded-full transition-all ${
+                          idx === slideIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/45 hover:bg-white/75'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
 
             {item.liveUrl && (

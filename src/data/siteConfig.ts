@@ -25,6 +25,7 @@ export interface PortfolioItem {
   previewStats: string;
   liveUrl?: string;
   imageUrl?: string;
+  galleryImages?: string[];
 }
 
 export interface ProcessStep {
@@ -196,6 +197,14 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     bgTone: '#ECFDF5',
     badge: '20 Slide · Morph Green',
     previewStats: '20 slide · 16:9 · Infographic',
+    imageUrl: '/portfolio/slide-moi-truong-1.png',
+    galleryImages: [
+      '/portfolio/slide-moi-truong-1.png',
+      '/portfolio/slide-moi-truong-2.png',
+      '/portfolio/slide-moi-truong-3.png',
+      '/portfolio/slide-moi-truong-4.png',
+      '/portfolio/slide-moi-truong-5.png',
+    ],
     summary:
       'Bộ 20 slide thuyết trình tông xanh lá nổi bật: mục lục 6 nhánh lục giác, sơ đồ phân loại rác, mô hình 3R và biểu đồ trực quan dễ đọc từ xa.',
     deliverables: [
@@ -217,6 +226,14 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     bgTone: '#EFF6FF',
     badge: '12 Slide · Academic VKU',
     previewStats: '12 slide · Chuẩn nhận diện VKU',
+    imageUrl: '/portfolio/slide-vku-1.png',
+    galleryImages: [
+      '/portfolio/slide-vku-1.png',
+      '/portfolio/slide-vku-2.png',
+      '/portfolio/slide-vku-3.png',
+      '/portfolio/slide-vku-4.png',
+      '/portfolio/slide-vku-5.png',
+    ],
     summary:
       'Bộ 12 slide bảo vệ đồ án Foundation Project 4 bằng tiếng Anh theo nhận diện ĐH CNTT & TT Việt - Hàn (VKU), trình bày kiến trúc 4 tầng & kết quả đánh giá.',
     deliverables: [
