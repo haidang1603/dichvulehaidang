@@ -169,7 +169,7 @@ export function ContactAndFooter({ selectedOrder }: ContactAndFooterProps) {
               {/* Orbiting service ring inside right side of card */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-10 -top-10 hidden h-64 w-64 items-center justify-center sm:flex"
+                className="pointer-events-none absolute -right-24 -top-14 hidden h-64 w-64 items-center justify-center opacity-60 sm:flex"
               >
                 <div className="absolute inset-4 rounded-full border border-white/10" />
                 <motion.div
@@ -203,11 +203,17 @@ export function ContactAndFooter({ selectedOrder }: ContactAndFooterProps) {
                 </motion.div>
               </div>
 
-              <div className="relative z-10 max-w-md">
+              <div className="relative z-10 pr-4 sm:pr-24">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
                   Kênh đang chọn: {currentChannel.label}
                 </span>
-                <p className="font-display tabular-nums mt-3 break-all text-2xl font-bold sm:text-3xl">
+                <p
+                  className={`font-display tabular-nums mt-3 font-bold break-words sm:whitespace-nowrap ${
+                    activeChannel === 'email'
+                      ? 'text-lg tracking-tight sm:text-[21px]'
+                      : 'text-2xl sm:text-3xl'
+                  }`}
+                >
                   {currentChannel.value}
                 </p>
                 <p className="mt-2 text-xs text-white/70">{SITE_INFO.location}</p>
