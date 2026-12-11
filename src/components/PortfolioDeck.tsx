@@ -72,6 +72,7 @@ function ScrollMorphCard({ item, index, scrollYProgress, onSelect }: MorphCardPr
         title={item.title}
         accentColor={item.accentColor}
         imageUrl={item.imageUrl}
+        videoUrl={item.videoUrl}
         compact
         bare
       />
@@ -220,6 +221,7 @@ export function PortfolioDeck() {
                 title={item.title}
                 accentColor={item.accentColor}
                 imageUrl={item.imageUrl}
+                videoUrl={item.videoUrl}
                 bare
                 compact
               />

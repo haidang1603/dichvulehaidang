@@ -7,6 +7,7 @@ interface ServiceMockupCardProps {
   accentColor: string;
   badge?: string;
   imageUrl?: string;
+  videoUrl?: string;
   compact?: boolean;
   /** Chỉ hiện giao diện, ẩn hoàn toàn tên và thông tin sản phẩm */
   bare?: boolean;
@@ -23,11 +24,36 @@ export function ServiceMockupCard({
   accentColor,
   badge: badgeProp,
   imageUrl,
+  videoUrl,
   compact = false,
   bare = false,
   className = '',
 }: ServiceMockupCardProps) {
   const badge = bare ? undefined : badgeProp;
+
+  if (videoUrl) {
+    return (
+      <div
+        className={`relative h-full w-full overflow-hidden rounded-xl border border-black/10 bg-[#111111] shadow-sm ${className}`}
+      >
+        <video
+          src={videoUrl}
+          muted
+          loop
+          playsInline
+          autoPlay
+          preload="metadata"
+          className="h-full w-full object-contain object-center"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white shadow backdrop-blur-xs"
+        >
+          <Play className="ml-0.5 h-3 w-3 fill-current" />
+        </span>
+      </div>
+    );
+  }
 
   if (imageUrl && bare) {
     return (

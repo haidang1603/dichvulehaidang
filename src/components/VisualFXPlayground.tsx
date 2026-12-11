@@ -161,6 +161,7 @@ export function VisualFXPlayground() {
                     accentColor={item.accentColor}
                     badge={item.badge}
                     imageUrl={item.imageUrl}
+                    videoUrl={item.videoUrl}
                     bare
                     compact
                   />

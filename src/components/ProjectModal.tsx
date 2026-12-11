@@ -79,14 +79,25 @@ export function ProjectModal({ item, onClose }: ProjectModalProps) {
               <X className="h-4 w-4" />
             </button>
 
-            <div className="relative aspect-video w-full overflow-hidden rounded-2xl">
-              <ServiceMockupCard
-                category={item.category}
-                title={item.title}
-                accentColor={item.accentColor}
-                imageUrl={activeImage}
-                bare
-              />
+            <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[#111111]">
+              {item.videoUrl ? (
+                <video
+                  key={item.videoUrl}
+                  src={item.videoUrl}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="h-full w-full bg-[#111111] object-contain"
+                />
+              ) : (
+                <ServiceMockupCard
+                  category={item.category}
+                  title={item.title}
+                  accentColor={item.accentColor}
+                  imageUrl={activeImage}
+                  bare
+                />
+              )}
 
               {images.length > 1 && (
                 <>

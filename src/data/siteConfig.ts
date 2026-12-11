@@ -25,6 +25,7 @@ export interface PortfolioItem {
   previewStats: string;
   liveUrl?: string;
   imageUrl?: string;
+  videoUrl?: string;
   galleryImages?: string[];
 }
 
@@ -254,6 +255,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     bgTone: '#FEF2F2',
     badge: '9:16 Viral Cut',
     previewStats: '4K 60fps · Sub động',
+    videoUrl: '/portfolio/video-edit-1.mp4',
     summary: 'Cắt dựng nhịp nhanh giữ chân 3 giây đầu, thêm phụ đề nhấn từ khóa, sound effect và chuyển cảnh mượt.',
     deliverables: [
       '10 video dọc 9:16 thời lượng 30–60 giây',
@@ -274,6 +276,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     bgTone: '#F5F3FF',
     badge: 'Color Grade + B-Roll',
     previewStats: '16:9 · 12m20s',
+    videoUrl: '/portfolio/video-edit-2.mp4',
     summary: 'Dựng mạch kể chuyện, chèn B-roll minh họa, motion graphic tên địa điểm và grade màu film dịu mắt.',
     deliverables: [
       'Cắt ghép lọc sạn, tối ưu nhịp nói tự nhiên',
