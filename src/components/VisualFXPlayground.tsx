@@ -103,7 +103,7 @@ export function VisualFXPlayground() {
 
           {/* Curved 3D gallery track with pointer tilt */}
           <motion.div
-            className="relative z-10 mx-auto grid max-w-5xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
+            className="relative z-10 mx-auto grid max-w-6xl grid-cols-2 items-center gap-4 sm:grid-cols-3 lg:grid-cols-5"
             style={{
               perspective: 1200,
               rotateX: effect === 'off' ? 0 : stageRotateX,
@@ -130,7 +130,7 @@ export function VisualFXPlayground() {
               return (
                 <div
                   key={item.id}
-                  className={`relative h-48 transition-transform duration-300 ease-out sm:h-56 ${
+                  className={`relative aspect-video w-full transition-transform duration-300 ease-out ${
                     idx === 4 ? 'col-span-2 sm:col-span-1' : ''
                   }`}
                   style={{

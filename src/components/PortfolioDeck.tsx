@@ -33,25 +33,22 @@ function ScrollMorphCard({ item, index, scrollYProgress, onSelect }: MorphCardPr
   // Phase 1 (0 -> 0.38): Curved 3D Ribbon
   const ribbonX = (index - 2.5) * 185;
   const ribbonY = Math.pow(index - 2.5, 2) * 14 - 40;
-  const ribbonRotY = (index - 2.5) * -10;
   const ribbonRotZ = (index - 2.5) * 2.5;
 
-  // Phase 2 (0.38 -> 0.72): Isometric 3x2 Perspective Grid
+  // Phase 2 (0.38 -> 0.72): Isometric 3x2 Perspective Grid (spaced cleanly so cards never overlap)
   const col = index % 3;
   const row = Math.floor(index / 3);
-  const isoX = (col - 1) * 235 + (row === 1 ? 35 : -35);
-  const isoY = (row - 0.5) * 185;
+  const isoX = (col - 1) * 268 + (row === 1 ? 28 : -28);
+  const isoY = (row - 0.5) * 182;
 
   // Phase 3 (0.72 -> 1.0): Centered Fanned Card Deck behind headline
-  const fanX = (index - 2.5) * 58;
-  const fanY = Math.abs(index - 2.5) * 14 + 28;
+  const fanX = (index - 2.5) * 62;
+  const fanY = Math.abs(index - 2.5) * 14 + 24;
   const fanRotZ = (index - 2.5) * 7.2;
 
   const x = useTransform(scrollYProgress, [0, 0.38, 0.72, 1], [ribbonX, isoX, fanX, fanX]);
   const y = useTransform(scrollYProgress, [0, 0.38, 0.72, 1], [ribbonY, isoY, fanY, fanY]);
-  const rotateY = useTransform(scrollYProgress, [0, 0.38, 0.72, 1], [ribbonRotY, -12, 0, 0]);
-  const rotateX = useTransform(scrollYProgress, [0, 0.38, 0.72, 1], [4, 16, 0, 0]);
-  const rotateZ = useTransform(scrollYProgress, [0, 0.38, 0.72, 1], [ribbonRotZ, -6, fanRotZ, fanRotZ]);
+  const rotateZ = useTransform(scrollYProgress, [0, 0.38, 0.72, 1], [ribbonRotZ, -4, fanRotZ, fanRotZ]);
   const scale = useTransform(scrollYProgress, [0, 0.38, 0.72, 1], [0.95, 0.92, 0.96, 0.96]);
 
   return (
@@ -61,17 +58,14 @@ function ScrollMorphCard({ item, index, scrollYProgress, onSelect }: MorphCardPr
       style={{
         x,
         y,
-        rotateY,
-        rotateX,
         rotateZ,
         scale,
         zIndex: 10 + index,
-        transformStyle: 'preserve-3d',
       }}
       whileHover={{ scale: 1.06, y: -12 }}
       transition={{ type: 'spring', stiffness: 260, damping: 22 }}
       aria-label={`Xem giao diện ${item.categoryLabel}`}
-      className="absolute h-48 w-64 cursor-pointer rounded-2xl border border-black/10 bg-white p-1.5 text-left shadow-[0_24px_55px_-14px_rgba(0,0,0,0.16)] focus-visible:ring-2 focus-visible:ring-[#111111]"
+      className="absolute w-64 aspect-video cursor-pointer rounded-2xl border border-black/10 bg-white p-1.5 text-left shadow-[0_24px_55px_-14px_rgba(0,0,0,0.16)] focus-visible:ring-2 focus-visible:ring-[#111111]"
     >
       <ServiceMockupCard
         category={item.category}
@@ -219,7 +213,7 @@ export function PortfolioDeck() {
               }}
               onClick={() => setActiveItem(item)}
               aria-label={`Phóng to giao diện ${item.categoryLabel}`}
-              className="group aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#E5E5E7] bg-white p-1.5 text-left transition-shadow hover:border-[#111111]/30 hover:shadow-[0_24px_50px_-15px_rgba(0,0,0,0.14)]"
+              className="group aspect-video w-full overflow-hidden rounded-2xl border border-[#E5E5E7] bg-white p-1.5 text-left transition-shadow hover:border-[#111111]/30 hover:shadow-[0_24px_50px_-15px_rgba(0,0,0,0.14)]"
             >
               <ServiceMockupCard
                 category={item.category}

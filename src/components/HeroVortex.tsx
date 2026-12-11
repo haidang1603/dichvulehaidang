@@ -72,9 +72,8 @@ function VortexCardItem({
         y: burstY,
         scale: burstScale,
         rotateZ: burstRotateZ,
-        rotateY: slot.rotateY,
         opacity: burstOpacity,
-        transformStyle: 'preserve-3d',
+        zIndex: 10 + index,
       }}
       initial={{ opacity: 0, scale: 0.55 }}
       animate={{ opacity: 0.96, scale: slot.scale }}
@@ -84,7 +83,7 @@ function VortexCardItem({
         damping: 18,
         delay: index * 0.045,
       }}
-      className="absolute h-40 w-48"
+      className="absolute w-56 aspect-video"
     >
       <motion.div style={{ x: parallaxX, y: parallaxY }} className="h-full w-full">
         <motion.div
@@ -261,7 +260,7 @@ export function HeroVortex() {
             {PORTFOLIO_ITEMS.filter((_, idx) => idx % 2 === 0)
               .slice(0, 4)
               .map((item) => (
-                <div key={item.id} className="h-36">
+                <div key={item.id} className="aspect-video w-full">
                   <ServiceMockupCard
                     category={item.category}
                     title={item.title}

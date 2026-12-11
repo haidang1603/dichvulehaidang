@@ -32,13 +32,13 @@ export function ServiceMockupCard({
   if (imageUrl && bare) {
     return (
       <div
-        className={`relative h-full w-full overflow-hidden rounded-xl border border-black/10 bg-[#111111] shadow-sm ${className}`}
+        className={`relative h-full w-full overflow-hidden rounded-xl border border-black/10 bg-[#F5F5F7] shadow-sm ${className}`}
       >
         <img
           src={imageUrl}
           alt=""
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover object-top"
+          className="h-full w-full object-contain object-center"
         />
       </div>
     );
@@ -47,13 +47,13 @@ export function ServiceMockupCard({
   if (imageUrl) {
     return (
       <div
-        className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl border border-black/10 bg-[#111111] text-white shadow-sm ${className}`}
+        className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl border border-black/10 bg-[#F5F5F7] text-white shadow-sm ${className}`}
       >
         <img
           src={imageUrl}
           alt={title}
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover object-top"
+          className="absolute inset-0 h-full w-full object-contain object-center"
         />
         <div className="relative z-10 flex items-center justify-between p-2.5">
           <span className="inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[9px] font-medium text-white backdrop-blur-xs">

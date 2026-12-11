@@ -12,52 +12,46 @@ function getCardTransform(
     case 'ring': {
       const angle = (index / 4) * Math.PI * 2 - Math.PI / 4;
       return {
-        x: Math.cos(angle) * 105,
-        y: Math.sin(angle) * 88,
-        rotate: index * 8 - 12,
-        rotateY: (index - 1.5) * 10,
+        x: Math.cos(angle) * 110,
+        y: Math.sin(angle) * 86,
+        rotate: index * 6 - 9,
         scale: 0.9,
       };
     }
     case 'ribbon':
       return {
-        x: (index - 1.5) * 70,
-        y: (index % 2 === 0 ? -1 : 1) * 40,
-        rotate: -8 + index * 5,
-        rotateY: (index - 1.5) * -12,
+        x: (index - 1.5) * 72,
+        y: (index % 2 === 0 ? -1 : 1) * 44,
+        rotate: -7 + index * 4.5,
         scale: 0.92,
       };
     case 'stack':
       return {
-        x: (index - 1.5) * 18,
-        y: (index - 1.5) * 16,
-        rotate: (index - 1.5) * 4,
-        rotateY: 8,
+        x: (index - 1.5) * 22,
+        y: (index - 1.5) * 18,
+        rotate: (index - 1.5) * 3.5,
         scale: 1 - index * 0.03,
       };
     case 'grid':
       return {
-        x: (index % 2 === 0 ? -1 : 1) * 90,
-        y: (index < 2 ? -1 : 1) * 76,
+        x: (index % 2 === 0 ? -1 : 1) * 108,
+        y: (index < 2 ? -1 : 1) * 68,
         rotate: 0,
-        rotateY: (index % 2 === 0 ? 1 : -1) * 8,
         scale: 0.94,
       };
     case 'fan':
       return {
-        x: (index - 1.5) * 56,
-        y: Math.abs(index - 1.5) * 20 - 15,
-        rotate: (index - 1.5) * 12,
-        rotateY: 0,
+        x: (index - 1.5) * 58,
+        y: Math.abs(index - 1.5) * 18 - 14,
+        rotate: (index - 1.5) * 10,
         scale: 0.92,
       };
     case 'orbit':
       return {
-        x: index === 0 ? 0 : Math.cos(index * 2.1) * 120,
-        y: index === 0 ? 0 : Math.sin(index * 2.1) * 95,
-        rotate: index === 0 ? 0 : index * 9 - 18,
-        rotateY: index === 0 ? 0 : (index - 1.5) * 10,
-        scale: index === 0 ? 1.05 : 0.84,
+        x: index === 0 ? 0 : Math.cos(index * 2.1) * 124,
+        y: index === 0 ? 0 : Math.sin(index * 2.1) * 90,
+        rotate: index === 0 ? 0 : index * 7 - 14,
+        scale: index === 0 ? 1.04 : 0.84,
       };
   }
 }
@@ -179,12 +173,9 @@ export function ProcessScrollSection() {
             })}
           </div>
 
-          {/* Right Morphing 3D Card Wheel */}
+          {/* Right Morphing Card Wheel — layered cleanly by zIndex (no 3D plane slicing) */}
           <div className="lg:sticky lg:top-28 lg:col-span-6">
-            <div
-              className="relative flex h-[400px] items-center justify-center overflow-hidden rounded-3xl border border-[#E5E5E7] bg-[#F5F5F7] p-6 sm:h-[440px]"
-              style={{ perspective: 1000 }}
-            >
+            <div className="relative flex h-[400px] items-center justify-center overflow-hidden rounded-3xl border border-[#E5E5E7] bg-[#F5F5F7] p-6 sm:h-[440px]">
               <div className="absolute left-5 top-5 z-20 flex items-center gap-2 rounded-full border border-[#E5E5E7] bg-white px-3 py-1.5 text-xs font-medium text-[#111111] shadow-2xs">
                 <span className="tabular-nums font-bold">{currentStep.number}</span>
                 <span className="text-[#71717A]">·</span>
@@ -201,7 +192,6 @@ export function ProcessScrollSection() {
                     : { type: 'spring', stiffness: 120, damping: 20 }
                 }
                 className="relative flex h-64 w-64 items-center justify-center"
-                style={{ transformStyle: 'preserve-3d' }}
               >
                 {showcaseItems.map((item, idx) => {
                   const t = getCardTransform(currentStep.clusterMode, idx);
@@ -212,7 +202,6 @@ export function ProcessScrollSection() {
                         x: t.x,
                         y: t.y,
                         rotate: t.rotate,
-                        rotateY: t.rotateY,
                         scale: t.scale,
                       }}
                       transition={{
@@ -220,7 +209,8 @@ export function ProcessScrollSection() {
                         stiffness: 165,
                         damping: 20,
                       }}
-                      className="absolute h-36 w-44"
+                      style={{ zIndex: 10 + idx }}
+                      className="absolute w-52 aspect-video"
                     >
                       <motion.div
                         animate={{
@@ -241,7 +231,7 @@ export function ProcessScrollSection() {
                           imageUrl={item.imageUrl}
                           bare
                           compact
-                          className="shadow-[0_18px_36px_-10px_rgba(0,0,0,0.14)]"
+                          className="shadow-[0_18px_36px_-10px_rgba(0,0,0,0.16)]"
                         />
                       </motion.div>
                     </motion.div>

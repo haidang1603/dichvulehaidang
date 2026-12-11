@@ -79,7 +79,7 @@ export function ProjectModal({ item, onClose }: ProjectModalProps) {
               <X className="h-4 w-4" />
             </button>
 
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl">
+            <div className="relative aspect-video w-full overflow-hidden rounded-2xl">
               <ServiceMockupCard
                 category={item.category}
                 title={item.title}
