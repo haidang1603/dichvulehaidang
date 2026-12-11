@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { SITE_INFO } from '../data/siteConfig.ts';
+import { BrandLogoMark } from './BrandLogo.tsx';
 
 const NAV_LINKS = [
   { href: '#du-an', label: 'Dự án' },
@@ -27,21 +28,7 @@ export function Navbar() {
           href="#"
           className="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#111111]"
         >
-          <span className="relative flex h-8 w-8 items-center justify-center rounded-xl bg-[#111111] text-[10px] font-bold tracking-tight text-white transition-transform duration-200 group-hover:scale-105">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="h-4 w-4 text-[#3B82F6]"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M5 17L11 7l2.5 4.5L19 7" />
-              <circle cx="19" cy="17" r="2" fill="currentColor" stroke="none" />
-            </svg>
-          </span>
+          <BrandLogoMark className="h-8 w-8 transition-transform duration-200 group-hover:scale-105" />
           <span className="font-display text-[15px] font-bold tracking-tight">
             {SITE_INFO.brandName}
           </span>

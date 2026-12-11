@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Check, MessageCircle } from 'lucide-react';
 import { CHAT_PRESETS, SITE_INFO, type SelectedOrder } from '../data/siteConfig.ts';
+import { BrandLogoMark } from './BrandLogo.tsx';
 
 interface ChatWorkflowDemoProps {
   onSelectOrder: (order: SelectedOrder) => void;
@@ -39,9 +40,7 @@ export function ChatWorkflowDemo({ onSelectOrder }: ChatWorkflowDemoProps) {
           <div className="flex flex-col justify-between rounded-3xl border border-[#E5E5E7] bg-white p-5 shadow-sm sm:p-6 lg:col-span-5">
             <div className="flex items-center justify-between border-b border-[#E5E5E7] pb-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#111111] text-[11px] font-bold text-white">
-                  {SITE_INFO.shortMark}
-                </span>
+                <BrandLogoMark className="h-9 w-9 shrink-0" />
                 <div>
                   <p className="font-display text-sm font-bold text-[#111111]">
                     {SITE_INFO.brandName} ↔ Zalo

@@ -7,6 +7,7 @@ import {
   type SelectedOrder,
   type ServiceCategory,
 } from '../data/siteConfig.ts';
+import { BrandLogoMark } from './BrandLogo.tsx';
 
 interface ContactAndFooterProps {
   selectedOrder: SelectedOrder | null;
@@ -408,7 +409,8 @@ export function ContactAndFooter({ selectedOrder }: ContactAndFooterProps) {
 
         {/* Minimal Editorial Footer Bottom */}
         <div className="mt-20 flex flex-col items-center justify-between gap-4 border-t border-[#E5E5E7] pt-8 text-xs text-[#71717A] sm:flex-row">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <BrandLogoMark className="h-6 w-6 shrink-0" />
             <span className="font-display font-bold text-[#111111]">{SITE_INFO.brandName}</span>
             <span>·</span>
             <span>{SITE_INFO.tagline}</span>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" fill="none">
+  <defs>
+    <linearGradient id="lhd-lockup-blue" x1="32" y1="20" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="50%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="64" height="64" rx="17" fill="#111111" />
+  <rect x="4.75" y="4.75" width="62.5" height="62.5" rx="16.25" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5" />
+  <path
+    d="M20 21V49H35"
+    stroke="#FFFFFF"
+    stroke-width="5.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M35 21H42.5C50.5 21 54.5 26.8 54.5 35.5C54.5 44.2 50.5 50 42.5 50H35V31.5"
+    stroke="url(#lhd-lockup-blue)"
+    stroke-width="5.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="42.5" cy="35.5" r="3.2" fill="#FFFFFF" />
+  <text
+    x="84"
+    y="35"
+    fill="#111111"
+    font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif"
+    font-size="22"
+    font-weight="800"
+    letter-spacing="-0.03em"
+  >
+    Dịch Vụ Lê Hải Đăng
+  </text>
+  <text
+    x="84"
+    y="54"
+    fill="#71717A"
+    font-family="Inter, system-ui, sans-serif"
+    font-size="12"
+    font-weight="500"
+    letter-spacing="0.02em"
+  >
+    Website · Edit Video · Edit Ảnh · Làm Slide
+  </text>
+</svg>
