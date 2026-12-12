@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Sparkles } from 'lucide-react';
 import {
   THEME_SWATCHES,
@@ -11,38 +11,118 @@ interface LiveStudioCustomizerProps {
   onSelectOrder: (order: SelectedOrder) => void;
 }
 
+type MiniSlideTransition = 'morph' | 'push' | 'fade';
+
+interface MiniSlideItem {
+  id: string;
+  layout: 'cover' | 'problem' | 'chart' | 'deliverable';
+  kicker: string;
+  heading: string;
+  subnote: string;
+  metric: string;
+  metricLabel: string;
+  bullets?: string[];
+  bars?: { label: string; pct: number }[];
+}
+
 const STUDIO_MODES: { id: CoreServiceType; label: string; tag: string }[] = [
   { id: 'website', label: 'Website', tag: 'Thử chữ & màu' },
   { id: 'video', label: 'Edit Video', tag: 'Player & Sub' },
   { id: 'photo', label: 'Edit Ảnh', tag: 'Kéo Before/After' },
-  { id: 'slide', label: 'Làm Slide', tag: 'Lật Pitch Deck' },
+  { id: 'slide', label: 'Làm Slide', tag: 'Trình chiếu PPTX' },
 ];
 
-const MINI_SLIDES = [
+const MINI_SLIDES: MiniSlideItem[] = [
   {
-    kicker: '01 · Vấn đề & Cơ hội',
-    heading: 'Khách hàng lướt qua rất nhanh nếu thiếu điểm nhấn',
+    id: 'cover',
+    layout: 'cover',
+    kicker: '01 · Trang Bìa Mở Đầu',
+    heading: 'Trình bày ý tưởng rõ ràng, thuyết phục ngay từ trang đầu',
+    subnote: 'Bố cục Pitch Deck 16:9 · Font tiếng Việt chuẩn',
+    metric: '16:9',
+    metricLabel: 'Khung hình chuẩn máy chiếu',
+  },
+  {
+    id: 'problem',
+    layout: 'problem',
+    kicker: '02 · Điểm Nghẽn Cần Xử Lý',
+    heading: 'Người xem bỏ qua rất nhanh nếu slide chỉ toàn chữ dài',
+    subnote: 'Tách ý thành 3 khối trọng tâm dễ quét mắt',
     metric: '3 giây',
-    metricLabel: 'Thời gian giữ chân đầu tiên',
+    metricLabel: 'Thời gian giữ chú ý mỗi slide',
+    bullets: [
+      'Cô đọng câu chữ, giữ 1 thông điệp chính / trang',
+      'Phân cấp tiêu đề lớn & số liệu nhấn rõ ràng',
+      'Đồng bộ màu sắc nhận diện từ đầu đến cuối',
+    ],
   },
   {
-    kicker: '02 · Giải pháp trình bày',
-    heading: 'Cô đọng dữ liệu thành bố cục gọn, dễ đọc từ xa',
+    id: 'chart',
+    layout: 'chart',
+    kicker: '03 · Trực Quan Hóa Số Liệu',
+    heading: 'Biến bảng số liệu khô khan thành biểu đồ dễ đọc từ xa',
+    subnote: 'So sánh hiệu quả trước & sau khi thiết kế lại',
     metric: '+140%',
-    metricLabel: 'Tỷ lệ ghi nhớ thông điệp',
+    metricLabel: 'Mức độ ghi nhớ thông điệp',
+    bars: [
+      { label: 'Q1', pct: 34 },
+      { label: 'Q2', pct: 52 },
+      { label: 'Q3', pct: 74 },
+      { label: 'Q4', pct: 96 },
+    ],
   },
   {
-    kicker: '03 · Bàn giao chuẩn chỉnh',
-    heading: 'File .pptx chỉnh sửa tự do, không lỗi font tiếng Việt',
-    metric: '2 – 3 ngày',
-    metricLabel: 'Thời gian hoàn thiện trọn bộ',
+    id: 'deliverable',
+    layout: 'deliverable',
+    kicker: '04 · Bàn Giao Hoàn Thiện',
+    heading: 'Nhận file .pptx chỉnh sửa tự do, chạy mượt mọi máy lạ',
+    subnote: 'Hiệu ứng Morph liền mạch · Kèm PDF nhẹ gửi email',
+    metric: '.PPTX',
+    metricLabel: 'Mở sửa dễ trên PowerPoint & Slides',
+    bullets: ['File nguồn .pptx 16:9', 'Nhúng sẵn font VN', 'Xuất kèm PDF HD'],
   },
 ];
+
+const miniSlideVariants: Variants = {
+  enter: (c: { dir: number; transition: MiniSlideTransition }) => {
+    const dir = c.dir >= 0 ? 1 : -1;
+    if (c.transition === 'push') return { x: `${dir * 100}%`, opacity: 1, scale: 1 };
+    if (c.transition === 'fade') return { x: 0, opacity: 0, scale: 1 };
+    return { x: `${dir * 14}%`, opacity: 0, scale: 0.96 };
+  },
+  center: {
+    x: 0,
+    opacity: 1,
+    scale: 1,
+    transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
+  },
+  exit: (c: { dir: number; transition: MiniSlideTransition }) => {
+    const dir = c.dir >= 0 ? 1 : -1;
+    if (c.transition === 'push') {
+      return {
+        x: `${dir * -100}%`,
+        opacity: 1,
+        scale: 1,
+        transition: { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
+      };
+    }
+    if (c.transition === 'fade') {
+      return { x: 0, opacity: 0, scale: 1, transition: { duration: 0.28, ease: 'easeOut' } };
+    }
+    return {
+      x: `${dir * -10}%`,
+      opacity: 0,
+      scale: 1.02,
+      transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
+    };
+  },
+};
 
 export function LiveStudioCustomizer({ onSelectOrder }: LiveStudioCustomizerProps) {
   const [mode, setMode] = useState<CoreServiceType>('website');
   const [swatch, setSwatch] = useState(THEME_SWATCHES[0]);
   const [webHeadline, setWebHeadline] = useState('Thương hiệu của bạn, lên hình thật sắc nét');
+  const [slideHeadline, setSlideHeadline] = useState('Trình bày ý tưởng rõ ràng, thuyết phục ngay từ trang đầu');
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [videoTime, setVideoTime] = useState(14);
   const [showSubtitles, setShowSubtitles] = useState(true);
@@ -50,6 +130,8 @@ export function LiveStudioCustomizer({ onSelectOrder }: LiveStudioCustomizerProp
   const [comparePos, setComparePos] = useState(52);
   const [slideIdx, setSlideIdx] = useState(0);
   const [slideDir, setSlideDir] = useState(1);
+  const [slideTransition, setSlideTransition] = useState<MiniSlideTransition>('morph');
+  const [isSlidePlaying, setIsSlidePlaying] = useState(false);
 
   useEffect(() => {
     if (!isVideoPlaying) return;
@@ -59,7 +141,16 @@ export function LiveStudioCustomizer({ onSelectOrder }: LiveStudioCustomizerProp
     return () => window.clearInterval(timer);
   }, [isVideoPlaying]);
 
-  const activeSlide = MINI_SLIDES[slideIdx];
+  useEffect(() => {
+    if (!isSlidePlaying || mode !== 'slide') return;
+    const timer = window.setInterval(() => {
+      setSlideDir(1);
+      setSlideIdx((i) => (i + 1) % MINI_SLIDES.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [isSlidePlaying, mode]);
+
+  const activeSlide = MINI_SLIDES[slideIdx] ?? MINI_SLIDES[0];
 
   const handleOrderThisStyle = () => {
     const modeLabel = STUDIO_MODES.find((m) => m.id === mode)?.label ?? 'Dịch vụ';
@@ -311,87 +402,228 @@ export function LiveStudioCustomizer({ onSelectOrder }: LiveStudioCustomizerProp
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.97, y: -8 }}
                     transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex h-full flex-1 flex-col justify-between bg-white p-6"
+                    onClick={() => {
+                      setSlideDir(1);
+                      setSlideIdx((i) => (i + 1) % MINI_SLIDES.length);
+                    }}
+                    title="Bấm trực tiếp lên slide để chuyển trang"
+                    className="group relative flex h-full min-h-[340px] flex-1 cursor-pointer overflow-hidden bg-black select-none"
                   >
-                    <div className="flex items-center justify-between text-xs text-[#71717A]">
-                      <span>Pitch Deck Preview · 16:9</span>
-                      <span className="tabular-nums font-semibold text-[#111111]">
-                        Slide 0{slideIdx + 1} / 0{MINI_SLIDES.length}
-                      </span>
-                    </div>
-
-                    <div className="relative my-4 flex-1 overflow-hidden rounded-2xl">
-                      <AnimatePresence mode="wait" custom={slideDir}>
-                        <motion.div
-                          key={slideIdx}
-                          custom={slideDir}
-                          initial={{ opacity: 0, x: slideDir * 36, scale: 0.96 }}
-                          animate={{ opacity: 1, x: 0, scale: 1 }}
-                          exit={{ opacity: 0, x: slideDir * -36, scale: 0.96 }}
-                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                          className="flex h-full min-h-[210px] flex-col justify-between rounded-2xl p-6 text-white transition-colors duration-300"
-                          style={{ backgroundColor: swatch.surface }}
-                        >
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-white/75">
-                            {activeSlide.kicker}
+                    <AnimatePresence
+                      initial={false}
+                      custom={{ dir: slideDir, transition: slideTransition }}
+                    >
+                      <motion.div
+                        key={activeSlide.id}
+                        custom={{ dir: slideDir, transition: slideTransition }}
+                        variants={miniSlideVariants}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        className="absolute inset-0 flex flex-col justify-between p-6 pb-16 text-white transition-colors duration-300 sm:p-8 sm:pb-16"
+                        style={{ backgroundColor: swatch.surface }}
+                      >
+                        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-white/75">
+                          <span>{activeSlide.kicker}</span>
+                          <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] capitalize">
+                            {slideTransition}
                           </span>
-                          <h3 className="font-display my-2 text-xl font-bold leading-snug sm:text-2xl">
-                            {activeSlide.heading}
-                          </h3>
-                          <div className="flex items-end justify-between border-t border-white/15 pt-4">
-                            <div>
-                              <span className="font-display tabular-nums text-2xl font-bold">
-                                {activeSlide.metric}
-                              </span>
-                              <p className="text-[11px] text-white/75">{activeSlide.metricLabel}</p>
+                        </div>
+
+                        {activeSlide.layout === 'cover' && (
+                          <div className="my-auto py-2">
+                            <h3 className="font-display text-xl font-bold leading-snug sm:text-2xl">
+                              {slideHeadline || activeSlide.heading}
+                            </h3>
+                            <p className="mt-2.5 text-xs text-white/75">
+                              {activeSlide.subnote}
+                            </p>
+                          </div>
+                        )}
+
+                        {activeSlide.layout === 'problem' && (
+                          <div className="my-auto space-y-3 py-2">
+                            <h3 className="font-display text-lg font-bold leading-snug sm:text-xl">
+                              {activeSlide.heading}
+                            </h3>
+                            <div className="grid gap-2 sm:grid-cols-3">
+                              {activeSlide.bullets?.map((b, i) => (
+                                <div
+                                  key={b}
+                                  className="rounded-xl border border-white/15 bg-white/10 p-2.5 text-[11px] leading-snug text-white/90"
+                                >
+                                  <span className="mb-1 block text-[10px] font-bold text-white/60">
+                                    0{i + 1}
+                                  </span>
+                                  {b}
+                                </div>
+                              ))}
                             </div>
-                            <span className="rounded-full bg-white/15 px-3 py-1 text-[10px]">
-                              Morph Transition
+                          </div>
+                        )}
+
+                        {activeSlide.layout === 'chart' && (
+                          <div className="my-auto grid items-end gap-4 py-2 sm:grid-cols-12">
+                            <div className="sm:col-span-7">
+                              <h3 className="font-display text-lg font-bold leading-snug sm:text-xl">
+                                {activeSlide.heading}
+                              </h3>
+                              <p className="mt-2 text-xs text-white/75">
+                                {activeSlide.subnote}
+                              </p>
+                            </div>
+                            <div className="flex h-24 items-end justify-between gap-2.5 rounded-xl border border-white/15 bg-black/20 px-3.5 py-2.5 sm:col-span-5">
+                              {activeSlide.bars?.map((bar) => (
+                                <div key={bar.label} className="flex flex-1 flex-col items-center gap-1">
+                                  <motion.div
+                                    initial={{ height: 0 }}
+                                    animate={{ height: `${Math.round(bar.pct * 0.56)}px` }}
+                                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                    className="w-full rounded-t-sm"
+                                    style={{
+                                      backgroundColor:
+                                        swatch.hex === '#111111' ? '#FFFFFF' : swatch.hex,
+                                    }}
+                                  />
+                                  <span className="text-[9px] font-medium text-white/75">
+                                    {bar.label}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {activeSlide.layout === 'deliverable' && (
+                          <div className="my-auto space-y-3 py-2">
+                            <h3 className="font-display text-lg font-bold leading-snug sm:text-xl">
+                              {activeSlide.heading}
+                            </h3>
+                            <div className="flex flex-wrap gap-2">
+                              {activeSlide.bullets?.map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="rounded-full border border-white/25 bg-white/12 px-3 py-1 text-[11px] font-medium text-white"
+                                >
+                                  ✓ {tag}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="flex items-end justify-between border-t border-white/15 pt-3">
+                          <div className="flex items-baseline gap-2.5">
+                            <span className="font-display tabular-nums text-xl font-bold sm:text-2xl">
+                              {activeSlide.metric}
+                            </span>
+                            <span className="text-[11px] text-white/75">
+                              {activeSlide.metricLabel}
                             </span>
                           </div>
-                        </motion.div>
-                      </AnimatePresence>
-                    </div>
+                          <span className="tabular-nums text-[11px] text-white/60">
+                            0{slideIdx + 1} / 0{MINI_SLIDES.length}
+                          </span>
+                        </div>
+                      </motion.div>
+                    </AnimatePresence>
 
-                    <div className="flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSlideDir(-1);
-                          setSlideIdx((i) => (i - 1 + MINI_SLIDES.length) % MINI_SLIDES.length);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#E5E5E7] px-3 py-1.5 text-xs font-medium text-[#111111] hover:bg-[#F5F5F7]"
-                      >
-                        <ChevronLeft className="h-3.5 w-3.5" />
-                        Trước
-                      </button>
-                      <div className="flex gap-1.5">
-                        {MINI_SLIDES.map((s, idx) => (
-                          <button
-                            key={s.kicker}
-                            type="button"
-                            aria-label={`Chọn slide ${idx + 1}`}
-                            onClick={() => {
-                              setSlideDir(idx > slideIdx ? 1 : -1);
-                              setSlideIdx(idx);
-                            }}
-                            className={`h-2 rounded-full transition-all ${
-                              idx === slideIdx ? 'w-6 bg-[#111111]' : 'w-2 bg-[#D4D4D8]'
-                            }`}
-                          />
-                        ))}
+                    {isSlidePlaying && (
+                      <motion.div
+                        key={`mini-play-${slideIdx}`}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: 3.2, ease: 'linear' }}
+                        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] origin-left bg-[#C43E1C]"
+                      />
+                    )}
+
+                    {/* Floating translucent bottom HUD */}
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-full border border-white/15 bg-black/55 px-3 py-1.5 text-white backdrop-blur-md"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          aria-label="Slide trước"
+                          onClick={() => {
+                            setSlideDir(-1);
+                            setSlideIdx((i) => (i - 1 + MINI_SLIDES.length) % MINI_SLIDES.length);
+                          }}
+                          className="flex h-6 w-6 items-center justify-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white"
+                        >
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="tabular-nums text-[11px] font-semibold">
+                          0{slideIdx + 1} / 0{MINI_SLIDES.length}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Slide tiếp theo"
+                          onClick={() => {
+                            setSlideDir(1);
+                            setSlideIdx((i) => (i + 1) % MINI_SLIDES.length);
+                          }}
+                          className="flex h-6 w-6 items-center justify-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white"
+                        >
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+
+                        <div className="ml-1 hidden items-center gap-1 sm:flex">
+                          {MINI_SLIDES.map((s, idx) => (
+                            <button
+                              key={s.id}
+                              type="button"
+                              aria-label={`Chọn slide ${idx + 1}`}
+                              onClick={() => {
+                                setSlideDir(idx >= slideIdx ? 1 : -1);
+                                setSlideIdx(idx);
+                              }}
+                              className={`h-1.5 rounded-full transition-all ${
+                                idx === slideIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/40 hover:bg-white/70'
+                              }`}
+                            />
+                          ))}
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSlideDir(1);
-                          setSlideIdx((i) => (i + 1) % MINI_SLIDES.length);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#E5E5E7] px-3 py-1.5 text-xs font-medium text-[#111111] hover:bg-[#F5F5F7]"
-                      >
-                        Tiếp
-                        <ChevronRight className="h-3.5 w-3.5" />
-                      </button>
+
+                      <div className="flex items-center gap-1">
+                        {(['morph', 'push', 'fade'] as const).map((tr) => {
+                          const active = slideTransition === tr;
+                          return (
+                            <button
+                              key={tr}
+                              type="button"
+                              onClick={() => setSlideTransition(tr)}
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-medium capitalize transition ${
+                                active
+                                  ? 'bg-white text-[#111111]'
+                                  : 'text-white/75 hover:bg-white/15 hover:text-white'
+                              }`}
+                            >
+                              {tr}
+                            </button>
+                          );
+                        })}
+
+                        <button
+                          type="button"
+                          onClick={() => setIsSlidePlaying((p) => !p)}
+                          aria-label={isSlidePlaying ? 'Tạm dừng trình chiếu' : 'Tự động trình chiếu'}
+                          className={`ml-1 flex h-6 w-6 items-center justify-center rounded-full transition ${
+                            isSlidePlaying
+                              ? 'bg-[#C43E1C] text-white'
+                              : 'bg-white/15 text-white hover:bg-white/25'
+                          }`}
+                        >
+                          {isSlidePlaying ? (
+                            <Pause className="h-3 w-3" />
+                          ) : (
+                            <Play className="ml-0.5 h-3 w-3 fill-current" />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </motion.div>
                 )}
@@ -438,7 +670,9 @@ export function LiveStudioCustomizer({ onSelectOrder }: LiveStudioCustomizerProp
                 <p className="mt-2 text-sm text-[#52525B]">
                   {mode === 'website'
                     ? 'Nhập thử tiêu đề chính để xem giao diện website cập nhật ngay:'
-                    : 'Chọn tab dịch vụ ở thanh đen bên dưới để thử Player video, thanh kéo ảnh hoặc lật Slide.'}
+                    : mode === 'slide'
+                      ? 'Nhập thử tiêu đề trang bìa slide và chọn hiệu ứng Morph / Push / Fade bên khung PowerPoint:'
+                      : 'Chọn tab dịch vụ ở thanh đen bên dưới để thử Player video, thanh kéo ảnh hoặc trình chiếu Slide.'}
                 </p>
                 {mode === 'website' && (
                   <input
@@ -449,6 +683,23 @@ export function LiveStudioCustomizer({ onSelectOrder }: LiveStudioCustomizerProp
                     aria-label="Nhập thử tiêu đề website"
                     className="mt-3 w-full rounded-xl border border-[#E5E5E7] bg-[#F5F5F7] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:bg-white focus:outline-none"
                     placeholder="Nhập câu slogan của bạn..."
+                  />
+                )}
+                {mode === 'slide' && (
+                  <input
+                    type="text"
+                    value={slideHeadline}
+                    onChange={(e) => {
+                      setSlideHeadline(e.target.value);
+                      if (slideIdx !== 0) {
+                        setSlideDir(-1);
+                        setSlideIdx(0);
+                      }
+                    }}
+                    maxLength={80}
+                    aria-label="Nhập thử tiêu đề trang bìa slide"
+                    className="mt-3 w-full rounded-xl border border-[#E5E5E7] bg-[#F5F5F7] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:bg-white focus:outline-none"
+                    placeholder="Nhập tiêu đề bài thuyết trình của bạn..."
                   />
                 )}
               </div>

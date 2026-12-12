@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Monitor, Presentation, Smartphone, Square } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, type Variants } from 'framer-motion';
+import { ChevronLeft, ChevronRight, Monitor, Presentation, Smartphone, Square } from 'lucide-react';
 import { ServiceMockupCard } from './ServiceMockupCard.tsx';
 import type { CoreServiceType } from '../data/siteConfig.ts';
 
@@ -16,6 +16,34 @@ interface FormatSpec {
   heightClass: string;
   icon: typeof Monitor;
 }
+
+const SLIDE_DECK_IMAGES = [
+  '/portfolio/slide-moi-truong-1.png',
+  '/portfolio/slide-moi-truong-2.png',
+  '/portfolio/slide-moi-truong-3.png',
+  '/portfolio/slide-moi-truong-4.png',
+  '/portfolio/slide-moi-truong-5.png',
+];
+
+const pptxPreviewVariants: Variants = {
+  enter: (dir: number) => ({
+    x: `${(dir >= 0 ? 1 : -1) * 18}%`,
+    opacity: 0,
+    scale: 0.96,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    scale: 1,
+    transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
+  },
+  exit: (dir: number) => ({
+    x: `${(dir >= 0 ? 1 : -1) * -14}%`,
+    opacity: 0,
+    scale: 1.02,
+    transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
+  }),
+};
 
 const FORMAT_SPECS: FormatSpec[] = [
   {
@@ -62,8 +90,8 @@ const FORMAT_SPECS: FormatSpec[] = [
     title: 'Bố cục Pitch Deck sắc nét trên mọi máy chiếu',
     secondTitle: 'Hiệu ứng Morph chuyển cảnh mượt mà',
     accent: '#4F46E5',
-    widthClass: 'w-full max-w-[440px]',
-    heightClass: 'h-[260px]',
+    widthClass: 'w-full max-w-[460px]',
+    heightClass: 'h-[270px]',
     icon: Presentation,
   },
 ];
@@ -71,7 +99,28 @@ const FORMAT_SPECS: FormatSpec[] = [
 export function MultiFormatShowcase() {
   const [activeId, setActiveId] = useState(FORMAT_SPECS[1].id);
   const [isPaused, setIsPaused] = useState(false);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [slideDir, setSlideDir] = useState(1);
   const current = FORMAT_SPECS.find((f) => f.id === activeId) ?? FORMAT_SPECS[0];
+
+  useEffect(() => {
+    if (activeId !== 'slide' || isPaused) return;
+    const timer = window.setInterval(() => {
+      setSlideDir(1);
+      setSlideIdx((prev) => (prev + 1) % SLIDE_DECK_IMAGES.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [activeId, isPaused, slideIdx]);
+
+  const goPrevSlide = () => {
+    setSlideDir(-1);
+    setSlideIdx((prev) => (prev - 1 + SLIDE_DECK_IMAGES.length) % SLIDE_DECK_IMAGES.length);
+  };
+
+  const goNextSlide = () => {
+    setSlideDir(1);
+    setSlideIdx((prev) => (prev + 1) % SLIDE_DECK_IMAGES.length);
+  };
 
   return (
     <section className="border-t border-[#E5E5E7] bg-white py-24 sm:py-32">
@@ -107,7 +156,7 @@ export function MultiFormatShowcase() {
             </div>
           </div>
 
-          {/* Center Animated Device Bezel with Continuous Auto-Scroll Preview */}
+          {/* Center Animated Device Bezel */}
           <div className="flex min-h-[380px] flex-1 items-center justify-center">
             <motion.div
               layout
@@ -116,56 +165,120 @@ export function MultiFormatShowcase() {
               onMouseLeave={() => setIsPaused(false)}
               className={`relative overflow-hidden rounded-3xl border-4 border-[#111111] bg-[#F5F5F7] p-2.5 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.18)] ${current.widthClass} ${current.heightClass}`}
             >
-              {/* Auto-scrolling vertical reel inside device frame */}
-              <div className="h-full w-full overflow-hidden rounded-2xl">
-                <motion.div
-                  key={current.id}
-                  animate={isPaused ? undefined : { y: ['0%', '-50%'] }}
-                  transition={{
-                    duration: 10,
-                    repeat: Infinity,
-                    ease: 'linear',
-                  }}
-                  className="flex flex-col gap-3"
+              {activeId === 'slide' ? (
+                <div
+                  onClick={goNextSlide}
+                  title="Bấm trực tiếp để qua slide tiếp theo"
+                  className="group relative h-full w-full cursor-pointer overflow-hidden rounded-2xl bg-black select-none"
                 >
-                  <div className="h-56 shrink-0">
-                    <ServiceMockupCard
-                      category={current.service}
-                      title={current.title}
-                      accentColor={current.accent}
-                      badge={current.label}
-                      bare
+                  <AnimatePresence initial={false} custom={slideDir}>
+                    <motion.div
+                      key={SLIDE_DECK_IMAGES[slideIdx]}
+                      custom={slideDir}
+                      variants={pptxPreviewVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      className="absolute inset-0 h-full w-full"
+                    >
+                      <img
+                        src={SLIDE_DECK_IMAGES[slideIdx]}
+                        alt={`Slide mẫu ${slideIdx + 1}`}
+                        draggable={false}
+                        className="h-full w-full object-contain object-center"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+
+                  <button
+                    type="button"
+                    aria-label="Slide trước"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      goPrevSlide();
+                    }}
+                    className="absolute left-2.5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white opacity-0 shadow backdrop-blur-xs transition group-hover:opacity-100 hover:bg-black/75"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Slide tiếp theo"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      goNextSlide();
+                    }}
+                    className="absolute right-2.5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white opacity-0 shadow backdrop-blur-xs transition group-hover:opacity-100 hover:bg-black/75"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+
+                  <span className="pointer-events-none absolute bottom-2.5 left-2.5 z-20 rounded-full border border-white/15 bg-black/60 px-2.5 py-0.5 tabular-nums text-[10px] font-semibold text-white backdrop-blur-xs">
+                    0{slideIdx + 1} / 0{SLIDE_DECK_IMAGES.length}
+                  </span>
+
+                  {!isPaused && (
+                    <motion.div
+                      key={`showcase-progress-${slideIdx}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 3, ease: 'linear' }}
+                      className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[2.5px] origin-left bg-[#C43E1C]"
                     />
-                  </div>
-                  <div className="h-56 shrink-0">
-                    <ServiceMockupCard
-                      category={current.service}
-                      title={current.secondTitle}
-                      accentColor={current.accent}
-                      badge={current.ratioLabel}
-                      bare
-                    />
-                  </div>
-                  <div className="h-56 shrink-0">
-                    <ServiceMockupCard
-                      category={current.service}
-                      title={current.title}
-                      accentColor={current.accent}
-                      badge={current.label}
-                      bare
-                    />
-                  </div>
-                  <div className="h-56 shrink-0">
-                    <ServiceMockupCard
-                      category={current.service}
-                      title={current.secondTitle}
-                      accentColor={current.accent}
-                      badge={current.ratioLabel}
-                      bare
-                    />
-                  </div>
-                </motion.div>
-              </div>
+                  )}
+                </div>
+              ) : (
+                /* Auto-scrolling vertical reel inside device frame */
+                <div className="h-full w-full overflow-hidden rounded-2xl">
+                  <motion.div
+                    key={current.id}
+                    animate={isPaused ? undefined : { y: ['0%', '-50%'] }}
+                    transition={{
+                      duration: 10,
+                      repeat: Infinity,
+                      ease: 'linear',
+                    }}
+                    className="flex flex-col gap-3"
+                  >
+                    <div className="h-56 shrink-0">
+                      <ServiceMockupCard
+                        category={current.service}
+                        title={current.title}
+                        accentColor={current.accent}
+                        badge={current.label}
+                        bare
+                      />
+                    </div>
+                    <div className="h-56 shrink-0">
+                      <ServiceMockupCard
+                        category={current.service}
+                        title={current.secondTitle}
+                        accentColor={current.accent}
+                        badge={current.ratioLabel}
+                        bare
+                      />
+                    </div>
+                    <div className="h-56 shrink-0">
+                      <ServiceMockupCard
+                        category={current.service}
+                        title={current.title}
+                        accentColor={current.accent}
+                        badge={current.label}
+                        bare
+                      />
+                    </div>
+                    <div className="h-56 shrink-0">
+                      <ServiceMockupCard
+                        category={current.service}
+                        title={current.secondTitle}
+                        accentColor={current.accent}
+                        badge={current.ratioLabel}
+                        bare
+                      />
+                    </div>
+                  </motion.div>
+                </div>
+              )}
             </motion.div>
           </div>
         </div>

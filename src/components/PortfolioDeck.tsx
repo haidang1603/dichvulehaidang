@@ -147,7 +147,7 @@ export function PortfolioDeck() {
               }}
               onClick={() => setActiveItem(item)}
               aria-label={`Phóng to giao diện ${item.categoryLabel}`}
-              className="group aspect-video w-full overflow-hidden rounded-2xl border border-[#E5E5E7] bg-white p-1.5 text-left transition-shadow hover:border-[#111111]/30 hover:shadow-[0_24px_50px_-15px_rgba(0,0,0,0.14)]"
+              className="group relative aspect-video w-full overflow-hidden rounded-2xl border border-[#E5E5E7] bg-white p-1.5 text-left transition-shadow hover:border-[#111111]/30 hover:shadow-[0_24px_50px_-15px_rgba(0,0,0,0.14)]"
             >
               <ServiceMockupCard
                 category={item.category}
@@ -158,6 +158,17 @@ export function PortfolioDeck() {
                 bare
                 compact
               />
+              {item.category === 'slide' && item.galleryImages && item.galleryImages.length > 1 && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-semibold text-white shadow backdrop-blur-xs"
+                >
+                  <span className="flex h-3.5 w-3.5 items-center justify-center rounded-xs bg-[#C43E1C] text-[8px] font-extrabold text-white">
+                    P
+                  </span>
+                  <span className="tabular-nums">{item.galleryImages.length} slides</span>
+                </span>
+              )}
             </motion.button>
           ))}
         </div>
