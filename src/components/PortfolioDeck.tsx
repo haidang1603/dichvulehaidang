@@ -1,16 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
-import {
-  motion,
-  useMotionValueEvent,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from 'framer-motion';
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import {
   PORTFOLIO_ITEMS,
   type CoreServiceType,
   type PortfolioItem,
 } from '../data/siteConfig.ts';
+import { KineticHeading } from './KineticHeading.tsx';
+import { PortfolioWebGLStage } from './PortfolioWebGLStage.tsx';
 import { ProjectModal } from './ProjectModal.tsx';
 import { ServiceMockupCard } from './ServiceMockupCard.tsx';
 
@@ -22,64 +18,6 @@ const FILTER_OPTIONS: { id: 'all' | CoreServiceType; label: string }[] = [
   { id: 'slide', label: 'Làm Slide' },
 ];
 
-interface MorphCardProps {
-  item: PortfolioItem;
-  index: number;
-  scrollYProgress: MotionValue<number>;
-  onSelect: (item: PortfolioItem) => void;
-}
-
-function ScrollMorphCard({ item, index, scrollYProgress, onSelect }: MorphCardProps) {
-  // Phase 1 (0 -> 0.38): Curved 3D Ribbon
-  const ribbonX = (index - 2.5) * 185;
-  const ribbonY = Math.pow(index - 2.5, 2) * 14 - 40;
-  const ribbonRotZ = (index - 2.5) * 2.5;
-
-  // Phase 2 (0.38 -> 0.72): Isometric 3x2 Perspective Grid (spaced cleanly so cards never overlap)
-  const col = index % 3;
-  const row = Math.floor(index / 3);
-  const isoX = (col - 1) * 268 + (row === 1 ? 28 : -28);
-  const isoY = (row - 0.5) * 182;
-
-  // Phase 3 (0.72 -> 1.0): Centered Fanned Card Deck behind headline
-  const fanX = (index - 2.5) * 62;
-  const fanY = Math.abs(index - 2.5) * 14 + 24;
-  const fanRotZ = (index - 2.5) * 7.2;
-
-  const x = useTransform(scrollYProgress, [0, 0.38, 0.72, 1], [ribbonX, isoX, fanX, fanX]);
-  const y = useTransform(scrollYProgress, [0, 0.38, 0.72, 1], [ribbonY, isoY, fanY, fanY]);
-  const rotateZ = useTransform(scrollYProgress, [0, 0.38, 0.72, 1], [ribbonRotZ, -4, fanRotZ, fanRotZ]);
-  const scale = useTransform(scrollYProgress, [0, 0.38, 0.72, 1], [0.95, 0.92, 0.96, 0.96]);
-
-  return (
-    <motion.button
-      type="button"
-      onClick={() => onSelect(item)}
-      style={{
-        x,
-        y,
-        rotateZ,
-        scale,
-        zIndex: 10 + index,
-      }}
-      whileHover={{ scale: 1.06, y: -12 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-      aria-label={`Xem giao diện ${item.categoryLabel}`}
-      className="absolute w-64 aspect-video cursor-pointer rounded-2xl border border-black/10 bg-white p-1.5 text-left shadow-[0_24px_55px_-14px_rgba(0,0,0,0.16)] focus-visible:ring-2 focus-visible:ring-[#111111]"
-    >
-      <ServiceMockupCard
-        category={item.category}
-        title={item.title}
-        accentColor={item.accentColor}
-        imageUrl={item.imageUrl}
-        videoUrl={item.videoUrl}
-        compact
-        bare
-      />
-    </motion.button>
-  );
-}
-
 export function PortfolioDeck() {
   const [filter, setFilter] = useState<'all' | CoreServiceType>('all');
   const [activeItem, setActiveItem] = useState<PortfolioItem | null>(null);
@@ -90,54 +28,46 @@ export function PortfolioDeck() {
     offset: ['start end', 'end end'],
   });
 
-  const [stageLabel, setStageLabel] = useState('01 · Dải thẻ 3D');
+  const [stageLabel, setStageLabel] = useState('01 · Dải cong 3D');
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    if (p < 0.38) setStageLabel('01 · Dải thẻ 3D');
-    else if (p < 0.72) setStageLabel('02 · Lưới phối cảnh Isometric');
-    else setStageLabel('03 · Xòe bài thủ công');
+    if (p < 0.38) setStageLabel('01 · Dải cong 3D');
+    else if (p < 0.7) setStageLabel('02 · Lưới phối cảnh Isometric');
+    else setStageLabel('03 · Xòe bài 3D');
   });
 
-  const headlineOpacity = useTransform(scrollYProgress, [0.58, 0.85], [0.25, 1]);
-  const headlineY = useTransform(scrollYProgress, [0.58, 0.85], [24, 0]);
+  const headlineOpacity = useTransform(scrollYProgress, [0.55, 0.85], [0.28, 1]);
+  const headlineY = useTransform(scrollYProgress, [0.55, 0.85], [22, 0]);
 
   const filteredItems = useMemo(() => {
     if (filter === 'all') return PORTFOLIO_ITEMS;
     return PORTFOLIO_ITEMS.filter((item) => item.category === filter);
   }, [filter]);
 
-  const showcaseSix = PORTFOLIO_ITEMS.slice(0, 6);
+  const showcaseSix = useMemo(() => PORTFOLIO_ITEMS.slice(0, 6), []);
 
   return (
     <section id="du-an" className="border-t border-[#E5E5E7] bg-[#F5F5F7]">
-      {/* Desktop Scroll-Driven 3D Choreography: Ribbon -> Isometric Grid -> Fanned Deck */}
+      {/* Desktop Real Three.js WebGL 3D Choreography: Curved Ribbon -> Isometric -> Fanned Deck */}
       <div
         ref={morphTrackRef}
-        className="relative hidden h-[175vh] border-b border-[#E5E5E7] lg:block"
+        className="relative hidden h-[200vh] border-b border-[#E5E5E7] lg:block"
       >
-        <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col items-center justify-between overflow-hidden px-8 py-12">
-          <div className="flex w-full max-w-7xl items-center justify-between">
+        <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col items-center justify-between overflow-hidden px-8 py-8">
+          <div className="relative z-20 flex w-full max-w-7xl items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#71717A]">
-              Chuyển động 3D theo cuộn trang
+              WebGL 3D · Chuyển động theo cuộn trang
             </span>
             <span className="rounded-full border border-[#E5E5E7] bg-white px-3.5 py-1 text-xs font-semibold text-[#111111] shadow-2xs">
               {stageLabel}
             </span>
           </div>
 
-          {/* 3D Morph Stage */}
-          <div
-            className="relative flex flex-1 w-full max-w-6xl items-center justify-center"
-            style={{ perspective: 1300 }}
-          >
-            {showcaseSix.map((item, idx) => (
-              <ScrollMorphCard
-                key={item.id}
-                item={item}
-                index={idx}
-                scrollYProgress={scrollYProgress}
-                onSelect={setActiveItem}
-              />
-            ))}
+          <div className="relative flex-1 w-full max-w-7xl">
+            <PortfolioWebGLStage
+              items={showcaseSix}
+              scrollProgress={scrollYProgress}
+              onSelectItem={setActiveItem}
+            />
           </div>
 
           <motion.div
@@ -149,7 +79,7 @@ export function PortfolioDeck() {
               <span className="font-medium text-[#71717A]">Không (na ná nhau)</span>
             </p>
             <p className="mt-2 text-xs text-[#71717A]">
-              Bấm vào giao diện để phóng lớn
+              Rê chuột hoặc bấm trực tiếp vào thẻ 3D để phóng lớn giao diện
             </p>
           </motion.div>
         </div>
@@ -162,11 +92,14 @@ export function PortfolioDeck() {
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#71717A]">
               Sản phẩm thực tế
             </span>
-            <h2 className="font-display display-tight mt-3 text-4xl font-bold text-[#111111] sm:text-5xl">
-              Giao diện đã thực hiện.
-              <br />
-              <span className="font-medium text-[#71717A]">Đủ 4 mảng dịch vụ</span>
-            </h2>
+            <KineticHeading
+              as="h2"
+              lines={[
+                { text: 'Giao diện đã thực hiện.' },
+                { text: 'Đủ 4 mảng dịch vụ', muted: true },
+              ]}
+              className="mt-3 text-4xl font-bold text-[#111111] sm:text-5xl"
+            />
           </div>
 
           <div
@@ -196,7 +129,7 @@ export function PortfolioDeck() {
           </div>
         </div>
 
-        {/* Pure Visual Cards Grid — Zero Names or Product Info */}
+        {/* Pure Visual Cards Grid */}
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map((item, idx) => (
             <motion.button

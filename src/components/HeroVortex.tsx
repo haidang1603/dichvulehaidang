@@ -1,36 +1,10 @@
 import { useRef } from 'react';
-import {
-  motion,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import { PORTFOLIO_ITEMS, SITE_INFO, type PortfolioItem } from '../data/siteConfig.ts';
+import { PORTFOLIO_ITEMS, SITE_INFO } from '../data/siteConfig.ts';
+import { HeroWebGLCanvas } from './HeroWebGLCanvas.tsx';
+import { KineticHeading } from './KineticHeading.tsx';
 import { ServiceMockupCard } from './ServiceMockupCard.tsx';
-
-interface VortexSlot {
-  x: number;
-  y: number;
-  z: number;
-  rotateZ: number;
-  rotateY: number;
-  scale: number;
-  depth: number;
-}
-
-const HERO_VORTEX_LAYOUT: VortexSlot[] = [
-  { x: -335, y: -205, z: 30, rotateZ: -11, rotateY: 14, scale: 0.86, depth: 1.2 },
-  { x: 335, y: -205, z: 30, rotateZ: 11, rotateY: -14, scale: 0.86, depth: 1.2 },
-  { x: -118, y: -238, z: -20, rotateZ: -5, rotateY: 6, scale: 0.82, depth: 0.8 },
-  { x: 118, y: -238, z: -20, rotateZ: 5, rotateY: -6, scale: 0.82, depth: 0.8 },
-  { x: -345, y: 205, z: 40, rotateZ: -9, rotateY: 16, scale: 0.86, depth: 1.1 },
-  { x: 345, y: 205, z: 40, rotateZ: 9, rotateY: -16, scale: 0.86, depth: 1.1 },
-  { x: -122, y: 238, z: -15, rotateZ: 4, rotateY: 8, scale: 0.82, depth: 0.75 },
-  { x: 122, y: 238, z: -15, rotateZ: -4, rotateY: -8, scale: 0.82, depth: 0.75 },
-];
 
 const QUICK_SERVICES = [
   { num: '01', label: 'Tạo Website', href: '#bang-gia' },
@@ -39,113 +13,29 @@ const QUICK_SERVICES = [
   { num: '04', label: 'Làm Slide', href: '#bang-gia' },
 ];
 
-interface VortexCardItemProps {
-  item: PortfolioItem;
-  slot: VortexSlot;
-  index: number;
-  scrollYProgress: MotionValue<number>;
-  pointerX: MotionValue<number>;
-  pointerY: MotionValue<number>;
-}
-
-function VortexCardItem({
-  item,
-  slot,
-  index,
-  scrollYProgress,
-  pointerX,
-  pointerY,
-}: VortexCardItemProps) {
-  const burstX = useTransform(scrollYProgress, [0, 0.85], [slot.x, slot.x * 1.55]);
-  const burstY = useTransform(scrollYProgress, [0, 0.85], [slot.y, slot.y * 1.48]);
-  const burstScale = useTransform(scrollYProgress, [0, 0.85], [slot.scale, slot.scale * 1.18]);
-  const burstRotateZ = useTransform(scrollYProgress, [0, 0.85], [slot.rotateZ, slot.rotateZ * 1.6]);
-  const burstOpacity = useTransform(scrollYProgress, [0, 0.65, 1], [0.96, 0.9, 0.15]);
-
-  const parallaxX = useTransform(pointerX, (v) => v * 18 * slot.depth);
-  const parallaxY = useTransform(pointerY, (v) => v * 14 * slot.depth);
-
-  return (
-    <motion.div
-      style={{
-        x: burstX,
-        y: burstY,
-        scale: burstScale,
-        rotateZ: burstRotateZ,
-        opacity: burstOpacity,
-        zIndex: 10 + index,
-      }}
-      initial={{ opacity: 0, scale: 0.55 }}
-      animate={{ opacity: 0.96, scale: slot.scale }}
-      transition={{
-        type: 'spring',
-        stiffness: 95,
-        damping: 18,
-        delay: index * 0.045,
-      }}
-      className="absolute w-56 aspect-video"
-    >
-      <motion.div style={{ x: parallaxX, y: parallaxY }} className="h-full w-full">
-        <motion.div
-          animate={{
-            y: [0, index % 2 === 0 ? -7 : 7, 0],
-            rotateZ: [0, index % 2 === 0 ? 1.5 : -1.5, 0],
-          }}
-          transition={{
-            duration: 4.5 + (index % 3) * 0.8,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-          className="h-full w-full"
-        >
-          <ServiceMockupCard
-            category={item.category}
-            title={item.title}
-            accentColor={item.accentColor}
-            badge={item.badge}
-            imageUrl={item.imageUrl}
-            videoUrl={item.videoUrl}
-            bare
-            compact
-            className="shadow-[0_20px_45px_-12px_rgba(0,0,0,0.16)]"
-          />
-        </motion.div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
 export function HeroVortex() {
   const containerRef = useRef<HTMLElement>(null);
-
-  const rawPointerX = useMotionValue(0);
-  const rawPointerY = useMotionValue(0);
-  const pointerX = useSpring(rawPointerX, { stiffness: 120, damping: 22 });
-  const pointerY = useSpring(rawPointerY, { stiffness: 120, damping: 22 });
-
-  const stageRotateY = useTransform(pointerX, [-0.5, 0.5], [-5, 5]);
-  const stageRotateX = useTransform(pointerY, [-0.5, 0.5], [4, -4]);
+  const pointerRef = useRef({ x: 0, y: 0 });
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end start'],
   });
 
-  const leftTextX = useTransform(scrollYProgress, [0, 0.8], [0, -70]);
-  const rightTextX = useTransform(scrollYProgress, [0, 0.8], [0, 70]);
+  const leftTextX = useTransform(scrollYProgress, [0, 0.85], [0, -85]);
+  const rightTextX = useTransform(scrollYProgress, [0, 0.85], [0, 85]);
   const centerScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    rawPointerX.set(nx);
-    rawPointerY.set(ny);
+    pointerRef.current = {
+      x: (e.clientX - rect.left) / rect.width - 0.5,
+      y: (e.clientY - rect.top) / rect.height - 0.5,
+    };
   };
 
   const handleMouseLeave = () => {
-    rawPointerX.set(0);
-    rawPointerY.set(0);
+    pointerRef.current = { x: 0, y: 0 };
   };
 
   return (
@@ -155,7 +45,10 @@ export function HeroVortex() {
       onMouseLeave={handleMouseLeave}
       className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-white pt-24 pb-10"
     >
-      {/* Subtle radial glow behind vortex */}
+      {/* Real Three.js WebGL 3D Vortex Background (Desktop) */}
+      <HeroWebGLCanvas scrollProgress={scrollYProgress} pointerRef={pointerRef} />
+
+      {/* Subtle radial glow behind center */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.08)_0%,rgba(17,17,17,0.04)_42%,rgba(255,255,255,0)_72%)]"
@@ -163,7 +56,7 @@ export function HeroVortex() {
 
       {/* Top micro status bar */}
       <div className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#E5E5E7] bg-[#F5F5F7] px-3 py-1 text-[11.5px] font-medium text-[#111111]">
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#E5E5E7] bg-[#F5F5F7]/90 px-3 py-1 text-[11.5px] font-medium text-[#111111] backdrop-blur-xs">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           {SITE_INFO.brandName} · Zalo {SITE_INFO.zaloDisplay}
         </span>
@@ -172,23 +65,21 @@ export function HeroVortex() {
         </span>
       </div>
 
-      {/* Main Split Headline + Floating 3D Vortex */}
+      {/* Main Split Headline + Center Studio Card */}
       <div className="relative z-10 mx-auto my-auto flex w-full max-w-7xl flex-col items-center px-4 py-12 sm:px-6 lg:px-8">
         <motion.div
           style={{ scale: centerScale }}
-          className="relative flex w-full flex-col items-center justify-center py-8 lg:py-40"
+          className="relative flex w-full flex-col items-center justify-center py-8 lg:py-36"
         >
-          {/* Desktop split headline flanking the vortex */}
           <div className="relative z-30 flex w-full flex-col items-center justify-between gap-4 text-center lg:flex-row lg:text-left">
-            <motion.h1
-              style={{ x: leftTextX }}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display display-tight text-4xl font-bold text-[#111111] sm:text-6xl lg:max-w-[340px] lg:text-[64px]"
-            >
-              Ý tưởng của bạn
-            </motion.h1>
+            <motion.div style={{ x: leftTextX }}>
+              <KineticHeading
+                as="h1"
+                immediate
+                lines={[{ text: 'Ý tưởng' }, { text: 'của bạn' }]}
+                className="text-4xl font-bold text-[#111111] sm:text-6xl lg:max-w-[340px] lg:text-[64px]"
+              />
+            </motion.div>
 
             {/* Center focal studio badge */}
             <motion.div
@@ -220,41 +111,18 @@ export function HeroVortex() {
               </div>
             </motion.div>
 
-            <motion.p
-              style={{ x: rightTextX }}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display display-tight text-4xl font-bold text-[#111111] sm:text-6xl lg:max-w-[340px] lg:text-right lg:text-[64px]"
-            >
-              Để mình{' '}
-              <span className="font-medium text-[#71717A]">(làm hết)</span>
-            </motion.p>
-          </div>
-
-          {/* Floating 3D Radial Vortex Cards (Desktop) */}
-          <motion.div
-            aria-hidden="true"
-            style={{
-              perspective: 1200,
-              rotateX: stageRotateX,
-              rotateY: stageRotateY,
-              transformStyle: 'preserve-3d',
-            }}
-            className="pointer-events-none absolute inset-0 hidden items-center justify-center lg:flex"
-          >
-            {PORTFOLIO_ITEMS.slice(0, 8).map((item, idx) => (
-              <VortexCardItem
-                key={item.id}
-                item={item}
-                slot={HERO_VORTEX_LAYOUT[idx]}
-                index={idx}
-                scrollYProgress={scrollYProgress}
-                pointerX={pointerX}
-                pointerY={pointerY}
+            <motion.div style={{ x: rightTextX }} className="lg:text-right">
+              <KineticHeading
+                as="h2"
+                immediate
+                lines={[
+                  { text: 'Để mình' },
+                  { text: '(làm hết)', muted: true },
+                ]}
+                className="text-4xl font-bold text-[#111111] sm:text-6xl lg:max-w-[340px] lg:text-[64px]"
               />
-            ))}
-          </motion.div>
+            </motion.div>
+          </div>
 
           {/* Mobile clean 2x2 showcase grid */}
           <div className="mt-6 grid w-full grid-cols-2 gap-3 lg:hidden">

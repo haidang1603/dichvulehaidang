@@ -21,6 +21,19 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  html.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  html.lenis-stopped {
+    overflow: hidden;
+  }
+
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }
@@ -43,6 +56,12 @@
 .editorial-sub {
   letter-spacing: -0.025em;
   line-height: 1.15;
+}
+
+.rise-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
 }
 
 /* Custom minimal scrollbar */

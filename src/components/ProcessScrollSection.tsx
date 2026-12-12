@@ -1,60 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { PORTFOLIO_ITEMS, PROCESS_STEPS } from '../data/siteConfig.ts';
-import { ServiceMockupCard } from './ServiceMockupCard.tsx';
-
-function getCardTransform(
-  mode: 'ring' | 'ribbon' | 'stack' | 'grid' | 'fan' | 'orbit',
-  index: number,
-) {
-  switch (mode) {
-    case 'ring': {
-      const angle = (index / 4) * Math.PI * 2 - Math.PI / 4;
-      return {
-        x: Math.cos(angle) * 110,
-        y: Math.sin(angle) * 86,
-        rotate: index * 6 - 9,
-        scale: 0.9,
-      };
-    }
-    case 'ribbon':
-      return {
-        x: (index - 1.5) * 72,
-        y: (index % 2 === 0 ? -1 : 1) * 44,
-        rotate: -7 + index * 4.5,
-        scale: 0.92,
-      };
-    case 'stack':
-      return {
-        x: (index - 1.5) * 22,
-        y: (index - 1.5) * 18,
-        rotate: (index - 1.5) * 3.5,
-        scale: 1 - index * 0.03,
-      };
-    case 'grid':
-      return {
-        x: (index % 2 === 0 ? -1 : 1) * 108,
-        y: (index < 2 ? -1 : 1) * 68,
-        rotate: 0,
-        scale: 0.94,
-      };
-    case 'fan':
-      return {
-        x: (index - 1.5) * 58,
-        y: Math.abs(index - 1.5) * 18 - 14,
-        rotate: (index - 1.5) * 10,
-        scale: 0.92,
-      };
-    case 'orbit':
-      return {
-        x: index === 0 ? 0 : Math.cos(index * 2.1) * 124,
-        y: index === 0 ? 0 : Math.sin(index * 2.1) * 90,
-        rotate: index === 0 ? 0 : index * 7 - 14,
-        scale: index === 0 ? 1.04 : 0.84,
-      };
-  }
-}
+import { KineticHeading } from './KineticHeading.tsx';
+import { ProcessWebGLWheel } from './ProcessWebGLWheel.tsx';
 
 export function ProcessScrollSection() {
   const [activeIdx, setActiveIdx] = useState(0);
@@ -83,15 +32,15 @@ export function ProcessScrollSection() {
   }, []);
 
   const currentStep = PROCESS_STEPS[activeIdx];
-  const showcaseItems = [
-    PORTFOLIO_ITEMS[0],
-    PORTFOLIO_ITEMS[2],
-    PORTFOLIO_ITEMS[4],
-    PORTFOLIO_ITEMS[6],
-  ];
-
-  const isOrbital =
-    currentStep.clusterMode === 'ring' || currentStep.clusterMode === 'orbit';
+  const showcaseItems = useMemo(
+    () => [
+      PORTFOLIO_ITEMS[0],
+      PORTFOLIO_ITEMS[2],
+      PORTFOLIO_ITEMS[4],
+      PORTFOLIO_ITEMS[6],
+    ],
+    [],
+  );
 
   return (
     <section id="quy-trinh" className="border-t border-[#E5E5E7] bg-white py-24 sm:py-32">
@@ -100,11 +49,14 @@ export function ProcessScrollSection() {
           <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#71717A]">
             Quy trình gọn 1-1
           </span>
-          <h2 className="font-display display-tight mt-3 text-4xl font-bold text-[#111111] sm:text-5xl">
-            Từ lúc nhắn tin
-            <br />
-            <span className="font-medium text-[#71717A]">tới khi nhận file gốc</span>
-          </h2>
+          <KineticHeading
+            as="h2"
+            lines={[
+              { text: 'Từ lúc nhắn tin' },
+              { text: 'tới khi nhận file gốc', muted: true },
+            ]}
+            className="mt-3 text-4xl font-bold text-[#111111] sm:text-5xl"
+          />
         </div>
 
         <div className="mt-14 grid items-start gap-12 lg:grid-cols-12">
@@ -173,74 +125,18 @@ export function ProcessScrollSection() {
             })}
           </div>
 
-          {/* Right Morphing Card Wheel — layered cleanly by zIndex (no 3D plane slicing) */}
+          {/* Right Three.js WebGL 3D Morphing Orbital Stage */}
           <div className="lg:sticky lg:top-28 lg:col-span-6">
-            <div className="relative flex h-[400px] items-center justify-center overflow-hidden rounded-3xl border border-[#E5E5E7] bg-[#F5F5F7] p-6 sm:h-[440px]">
-              <div className="absolute left-5 top-5 z-20 flex items-center gap-2 rounded-full border border-[#E5E5E7] bg-white px-3 py-1.5 text-xs font-medium text-[#111111] shadow-2xs">
+            <div className="relative h-[400px] overflow-hidden rounded-3xl border border-[#E5E5E7] bg-[#F5F5F7] sm:h-[440px]">
+              <div className="pointer-events-none absolute left-5 top-5 z-20 flex items-center gap-2 rounded-full border border-[#E5E5E7] bg-white px-3 py-1.5 text-xs font-medium text-[#111111] shadow-2xs">
                 <span className="tabular-nums font-bold">{currentStep.number}</span>
                 <span className="text-[#71717A]">·</span>
                 <span>{currentStep.title}</span>
               </div>
 
-              <motion.div
-                animate={{
-                  rotateZ: isOrbital ? [0, 360] : 0,
-                }}
-                transition={
-                  isOrbital
-                    ? { duration: 28, repeat: Infinity, ease: 'linear' }
-                    : { type: 'spring', stiffness: 120, damping: 20 }
-                }
-                className="relative flex h-64 w-64 items-center justify-center"
-              >
-                {showcaseItems.map((item, idx) => {
-                  const t = getCardTransform(currentStep.clusterMode, idx);
-                  return (
-                    <motion.div
-                      key={item.id}
-                      animate={{
-                        x: t.x,
-                        y: t.y,
-                        rotate: t.rotate,
-                        scale: t.scale,
-                      }}
-                      transition={{
-                        type: 'spring',
-                        stiffness: 165,
-                        damping: 20,
-                      }}
-                      style={{ zIndex: 10 + idx }}
-                      className="absolute w-52 aspect-video"
-                    >
-                      <motion.div
-                        animate={{
-                          rotateZ: isOrbital ? [0, -360] : 0,
-                        }}
-                        transition={
-                          isOrbital
-                            ? { duration: 28, repeat: Infinity, ease: 'linear' }
-                            : { type: 'spring', stiffness: 120, damping: 20 }
-                        }
-                        className="h-full w-full"
-                      >
-                        <ServiceMockupCard
-                          category={item.category}
-                          title={item.title}
-                          accentColor={item.accentColor}
-                          badge={item.badge}
-                          imageUrl={item.imageUrl}
-                          videoUrl={item.videoUrl}
-                          bare
-                          compact
-                          className="shadow-[0_18px_36px_-10px_rgba(0,0,0,0.16)]"
-                        />
-                      </motion.div>
-                    </motion.div>
-                  );
-                })}
-              </motion.div>
+              <ProcessWebGLWheel items={showcaseItems} mode={currentStep.clusterMode} />
 
-              <p className="absolute bottom-4 right-5 text-[11px] font-medium text-[#71717A]">
+              <p className="pointer-events-none absolute bottom-4 right-5 z-20 text-[11px] font-medium text-[#71717A]">
                 Bấm từng bước bên trái để xem cách phối hợp
               </p>
             </div>

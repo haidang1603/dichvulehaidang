@@ -1,49 +1,246 @@
-import { useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
 import { PORTFOLIO_ITEMS } from '../data/siteConfig.ts';
-import { ServiceMockupCard } from './ServiceMockupCard.tsx';
+import { createWebGLCardMaterial } from '../lib/webglCardShader.ts';
+import { loadPortfolioTextures } from '../lib/webglTextures.ts';
+import { KineticHeading } from './KineticHeading.tsx';
 
 type EffectMode = 'off' | 'glow' | 'prism' | 'bend';
 
-const EFFECT_MODES: { id: EffectMode; label: string }[] = [
-  { id: 'off', label: 'Tắt' },
-  { id: 'glow', label: 'Loé' },
-  { id: 'prism', label: 'Lăng kính' },
-  { id: 'bend', label: 'Uốn' },
+const EFFECT_MODES: { id: EffectMode; label: string; shaderId: number }[] = [
+  { id: 'off', label: 'Tắt', shaderId: 0 },
+  { id: 'glow', label: 'Loé', shaderId: 1 },
+  { id: 'prism', label: 'Lăng kính', shaderId: 2 },
+  { id: 'bend', label: 'Uốn', shaderId: 3 },
 ];
 
 export function VisualFXPlayground() {
   const [effect, setEffect] = useState<EffectMode>('bend');
   const [intensity, setIntensity] = useState(110);
 
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const smoothX = useSpring(rawX, { stiffness: 120, damping: 22 });
-  const smoothY = useSpring(rawY, { stiffness: 120, damping: 22 });
+  const canvasHostRef = useRef<HTMLDivElement>(null);
+  const effectRef = useRef<EffectMode>(effect);
+  const intensityRef = useRef<number>(intensity);
+  effectRef.current = effect;
+  intensityRef.current = intensity;
 
-  const stageRotateY = useTransform(smoothX, [-0.5, 0.5], [-7, 7]);
-  const stageRotateX = useTransform(smoothY, [-0.5, 0.5], [5, -5]);
+  const showcaseItems = useMemo(
+    () => [
+      PORTFOLIO_ITEMS[0],
+      PORTFOLIO_ITEMS[2],
+      PORTFOLIO_ITEMS[4],
+      PORTFOLIO_ITEMS[6],
+      PORTFOLIO_ITEMS[1],
+      PORTFOLIO_ITEMS[5],
+    ],
+    [],
+  );
 
-  const panels = [
-    PORTFOLIO_ITEMS[0],
-    PORTFOLIO_ITEMS[2],
-    PORTFOLIO_ITEMS[4],
-    PORTFOLIO_ITEMS[6],
-    PORTFOLIO_ITEMS[1],
-  ];
+  useEffect(() => {
+    const container = canvasHostRef.current;
+    if (!container) return;
 
-  const factor = intensity / 100;
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.domElement.className = 'h-full w-full block cursor-grab active:cursor-grabbing touch-pan-y';
+    container.appendChild(renderer.domElement);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    rawX.set((e.clientX - rect.left) / rect.width - 0.5);
-    rawY.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 30);
+    camera.position.set(0, 0, 6.4);
 
-  const handleMouseLeave = () => {
-    rawX.set(0);
-    rawY.set(0);
-  };
+    const textureStore = loadPortfolioTextures(showcaseItems);
+    const planeW = 2.04;
+    const planeH = planeW / (16 / 9);
+    const geometry = new THREE.PlaneGeometry(planeW, planeH, 32, 32);
+
+    const cards = textureStore.entries.map((entry) => {
+      const material = createWebGLCardMaterial({
+        texture: entry.texture,
+        imageAspect: entry.aspect,
+        planeWidth: planeW,
+        planeHeight: planeH,
+        bgColor: entry.bgColor,
+        radius: 0.08,
+        borderColor: new THREE.Color('#FFFFFF'),
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      scene.add(mesh);
+      return { mesh, material, entry };
+    });
+
+    // Drag-to-orbit + inertial velocity state
+    let scrollOffset = 0;
+    let velocity = 0;
+    let isDragging = false;
+    let lastClientX = 0;
+    let pointerTilt = { x: 0, y: 0 };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      isDragging = true;
+      lastClientX = e.clientX;
+      renderer.domElement.setPointerCapture(e.pointerId);
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerTilt = {
+        x: (e.clientX - rect.left) / rect.width - 0.5,
+        y: (e.clientY - rect.top) / rect.height - 0.5,
+      };
+      if (!isDragging) return;
+      const dx = e.clientX - lastClientX;
+      lastClientX = e.clientX;
+      const delta = dx * 0.011;
+      scrollOffset += delta;
+      velocity = delta * 8;
+    };
+
+    const handlePointerUp = (e: PointerEvent) => {
+      isDragging = false;
+      if (renderer.domElement.hasPointerCapture(e.pointerId)) {
+        renderer.domElement.releasePointerCapture(e.pointerId);
+      }
+    };
+
+    const handlePointerLeave = () => {
+      pointerTilt = { x: 0, y: 0 };
+      isDragging = false;
+    };
+
+    renderer.domElement.addEventListener('pointerdown', handlePointerDown);
+    renderer.domElement.addEventListener('pointermove', handlePointerMove);
+    renderer.domElement.addEventListener('pointerup', handlePointerUp);
+    renderer.domElement.addEventListener('pointercancel', handlePointerUp);
+    renderer.domElement.addEventListener('pointerleave', handlePointerLeave);
+
+    let resizeRaf = 0;
+    const handleResize = () => {
+      const w = container.clientWidth || 1;
+      const h = container.clientHeight || 1;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    handleResize();
+
+    const resizeObs = new ResizeObserver(() => {
+      window.cancelAnimationFrame(resizeRaf);
+      resizeRaf = window.requestAnimationFrame(handleResize);
+    });
+    resizeObs.observe(container);
+
+    let isVisible = true;
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.01 },
+    );
+    io.observe(container);
+
+    let rafId = 0;
+    let smoothIntensity = intensityRef.current / 100;
+    let smoothBend = 0.9;
+    let camX = 0;
+    let camY = 0;
+    let lastTime = performance.now();
+    const startTime = lastTime;
+
+    const spacing = 2.38;
+    const totalSpan = cards.length * spacing;
+
+    const animate = () => {
+      rafId = window.requestAnimationFrame(animate);
+      if (!isVisible) return;
+
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastTime) * 0.001);
+      lastTime = now;
+      const t = (now - startTime) * 0.001;
+
+      if (!isDragging) {
+        scrollOffset += (-0.28 + velocity) * dt;
+        velocity *= 0.92;
+      } else {
+        velocity *= 0.85;
+      }
+
+      const modeObj =
+        EFFECT_MODES.find((m) => m.id === effectRef.current) ?? EFFECT_MODES[3];
+      const targetIntensity = effectRef.current === 'off' ? 0 : intensityRef.current / 100;
+      smoothIntensity += (targetIntensity - smoothIntensity) * 0.1;
+
+      const targetBend =
+        effectRef.current === 'off'
+          ? 0
+          : effectRef.current === 'bend'
+            ? 0.95 * smoothIntensity
+            : effectRef.current === 'prism'
+              ? 0.35 * smoothIntensity
+              : 0.25 * smoothIntensity;
+      smoothBend += (targetBend - smoothBend) * 0.1;
+
+      camX += (pointerTilt.x * 0.5 - camX) * 0.08;
+      camY += (-pointerTilt.y * 0.32 - camY) * 0.08;
+      camera.position.set(camX, camY, 6.4);
+      camera.lookAt(0, 0, 0);
+
+      cards.forEach((card, idx) => {
+        // Wrap smoothly around [-totalSpan/2, +totalSpan/2]
+        let x = ((idx * spacing + scrollOffset) % totalSpan + totalSpan) % totalSpan;
+        if (x > totalSpan * 0.5) x -= totalSpan;
+
+        const arcStrength = effectRef.current === 'off' ? 0 : Math.min(1.4, 0.4 + smoothBend * 0.7);
+        const z = -x * x * 0.11 * arcStrength;
+        const rotY = -x * 0.19 * arcStrength;
+        const y = Math.sin(t * 1.1 + idx * 0.8) * 0.04;
+
+        // Smooth edge fade outside horizontal view
+        const edgeFade = Math.max(0, Math.min(1, 1 - Math.abs(x) / (totalSpan * 0.52)));
+
+        card.mesh.position.set(x, y, z);
+        card.mesh.rotation.set(0, rotY, 0);
+
+        card.material.uniforms.uTexture.value = card.entry.texture;
+        card.material.uniforms.uImageAspect.value = card.entry.aspect;
+        card.material.uniforms.uTime.value = t;
+        card.material.uniforms.uMode.value = modeObj.shaderId;
+        card.material.uniforms.uIntensity.value = smoothIntensity;
+        card.material.uniforms.uBend.value = smoothBend;
+        card.material.uniforms.uVelocity.value = Math.max(-1.2, Math.min(1.2, velocity * 1.8));
+        card.material.uniforms.uOpacity.value = edgeFade;
+      });
+
+      renderer.render(scene, camera);
+    };
+
+    animate();
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.cancelAnimationFrame(resizeRaf);
+      renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
+      renderer.domElement.removeEventListener('pointermove', handlePointerMove);
+      renderer.domElement.removeEventListener('pointerup', handlePointerUp);
+      renderer.domElement.removeEventListener('pointercancel', handlePointerUp);
+      renderer.domElement.removeEventListener('pointerleave', handlePointerLeave);
+      resizeObs.disconnect();
+      io.disconnect();
+      geometry.dispose();
+      cards.forEach(({ material }) => material.dispose());
+      textureStore.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentElement === container) {
+        container.removeChild(renderer.domElement);
+      }
+    };
+  }, [showcaseItems]);
 
   return (
     <section className="border-t border-[#E5E5E7] bg-white py-24 sm:py-32">
@@ -51,127 +248,42 @@ export function VisualFXPlayground() {
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#71717A]">
-              Chuyển động &amp; Hậu kỳ
+              WebGL Shader &amp; Hậu kỳ
             </span>
-            <h2 className="font-display display-tight mt-3 text-4xl font-bold text-[#111111] sm:text-5xl">
-              Uốn theo ý bạn
-            </h2>
+            <KineticHeading
+              as="h2"
+              lines={[{ text: 'Uốn theo ý bạn' }]}
+              className="mt-3 text-4xl font-bold text-[#111111] sm:text-5xl"
+            />
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[#71717A]">
-            Dù là hiệu ứng 3D trên website, chuyển cảnh trên video hay ánh sáng trên ảnh, bạn đều có thể điều chỉnh sắc độ ngay tại đây.
+            Kéo ngang dải thẻ 3D hoặc chuyển đổi trực tiếp giữa các hiệu ứng quang học WebGL thời gian thực ngay bên dưới.
           </p>
         </div>
 
-        {/* 3D Interactive Shader Showcase Container */}
-        <div
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          className="relative mt-10 overflow-hidden rounded-3xl border border-[#E5E5E7] bg-[#111111] px-4 py-16 sm:px-8 sm:py-20"
-        >
-          {/* Glow Mode volumetric radial bloom & light sweep */}
-          {effect === 'glow' && (
-            <>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-                style={{
-                  background:
-                    'radial-gradient(circle at 50% 45%, rgba(139,92,246,0.5), rgba(59,130,246,0.28) 45%, transparent 72%)',
-                  opacity: Math.min(1, 0.35 + factor * 0.45),
-                }}
-              />
-              <motion.div
-                aria-hidden="true"
-                animate={{ x: ['-35%', '135%'] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/15 to-transparent blur-xl"
-                style={{ opacity: Math.min(1, factor * 0.65) }}
-              />
-            </>
-          )}
-
-          {/* Prism Mode iridescent chromatic sweep */}
-          {effect === 'prism' && (
-            <motion.div
-              aria-hidden="true"
-              animate={{ x: ['-30%', '120%'] }}
-              transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-cyan-400/20 to-fuchsia-500/20 blur-2xl"
-              style={{ opacity: Math.min(1, factor * 0.7) }}
-            />
-          )}
-
-          {/* Curved 3D gallery track with pointer tilt */}
-          <motion.div
-            className="relative z-10 mx-auto grid max-w-6xl grid-cols-2 items-center gap-4 sm:grid-cols-3 lg:grid-cols-5"
+        {/* 3D Interactive WebGL Shader Showcase Container */}
+        <div className="relative mt-10 overflow-hidden rounded-3xl border border-[#E5E5E7] bg-[#111111]">
+          {/* Radial dark ambient glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-300"
             style={{
-              perspective: 1200,
-              rotateX: effect === 'off' ? 0 : stageRotateX,
-              rotateY: effect === 'off' ? 0 : stageRotateY,
-              transformStyle: 'preserve-3d',
-            }}
-          >
-            {panels.map((item, idx) => {
-              const centerOffset = idx - 2;
-              const rotateY = effect === 'bend' ? centerOffset * 13 * factor : 0;
-              const translateZ = effect === 'bend' ? -Math.abs(centerOffset) * 28 * factor : 0;
-              const translateY = effect === 'bend' ? Math.abs(centerOffset) * 11 * factor : 0;
-              const cardScale = effect === 'bend' ? 1 - Math.abs(centerOffset) * 0.03 * factor : 1;
-
-              const boxShadow =
+              background:
                 effect === 'glow'
-                  ? `0 0 ${Math.round(34 * factor)}px rgba(255,255,255,${Math.min(0.55, 0.22 * factor)})`
+                  ? 'radial-gradient(circle at 50% 45%, rgba(96,165,250,0.28), rgba(139,92,246,0.16) 45%, transparent 72%)'
                   : effect === 'prism'
-                    ? `${Math.round(-8 * factor)}px 0 ${Math.round(16 * factor)}px rgba(239,68,68,0.55), ${Math.round(8 * factor)}px 0 ${Math.round(16 * factor)}px rgba(34,211,238,0.55)`
-                    : '0 18px 36px rgba(0,0,0,0.35)';
+                    ? 'radial-gradient(circle at 50% 45%, rgba(34,211,238,0.22), rgba(217,70,239,0.14) 45%, transparent 72%)'
+                    : 'radial-gradient(circle at 50% 45%, rgba(255,255,255,0.06), transparent 65%)',
+            }}
+          />
 
-              const prismOffset = Math.round(5 * factor);
-
-              return (
-                <div
-                  key={item.id}
-                  className={`relative aspect-video w-full transition-transform duration-300 ease-out ${
-                    idx === 4 ? 'col-span-2 sm:col-span-1' : ''
-                  }`}
-                  style={{
-                    transform: `rotateY(${rotateY}deg) translateZ(${translateZ}px) translateY(${translateY}px) scale(${cardScale})`,
-                    boxShadow,
-                    borderRadius: '0.75rem',
-                  }}
-                >
-                  {/* RGB chromatic dispersion ghost borders in Prism mode */}
-                  {effect === 'prism' && (
-                    <>
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-xl border border-red-500/60"
-                        style={{ transform: `translate(${-prismOffset}px, 1px)` }}
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-xl border border-cyan-400/60"
-                        style={{ transform: `translate(${prismOffset}px, -1px)` }}
-                      />
-                    </>
-                  )}
-
-                  <ServiceMockupCard
-                    category={item.category}
-                    title={item.title}
-                    accentColor={item.accentColor}
-                    badge={item.badge}
-                    imageUrl={item.imageUrl}
-                    videoUrl={item.videoUrl}
-                    bare
-                    compact
-                  />
-                </div>
-              );
-            })}
-          </motion.div>
+          <div
+            ref={canvasHostRef}
+            className="relative z-10 h-[360px] w-full sm:h-[430px]"
+          />
 
           {/* Floating Frosted Control Bar */}
-          <div className="relative z-20 mt-12 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="relative z-20 flex flex-col items-start justify-between gap-4 border-t border-white/10 bg-black/35 px-5 py-4 backdrop-blur-md sm:flex-row sm:items-center sm:px-8">
             <div className="flex flex-wrap items-center gap-2 rounded-full border border-white/15 bg-white/10 p-1.5 backdrop-blur-md">
               {EFFECT_MODES.map((m) => {
                 const active = effect === m.id;
@@ -206,8 +318,8 @@ export function VisualFXPlayground() {
               </div>
             </div>
 
-            <span className="text-xs text-white/55">
-              Di chuyển chuột, chọn chế độ và kéo thanh mức độ để xem hiệu ứng thời gian thực
+            <span className="text-xs text-white/60">
+              Kéo ngang để xoay dải thẻ 3D · Chọn chế độ và kéo thanh mức độ
             </span>
           </div>
         </div>
